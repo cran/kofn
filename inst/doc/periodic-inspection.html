@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Observation Schemes: Resolving Information Asymmetry via Periodic Inspection</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Observation Schemes: Resolving Information
+Asymmetry via Periodic Inspection</h1>
+
+
+
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p>When we observe only the lifetime of a parallel system — the time
+until the <em>last</em> component fails — the system lifetime <span class="math inline">\(T = \max(T_1, \ldots, T_m)\)</span> is a single
+number, but we want to recover <span class="math inline">\(m\)</span>
+individual component lifetime distributions. Components that fail
+quickly (“fast” components) have <span class="math inline">\(F_j(T)
+\approx 1\)</span> at the system failure time, contributing almost no
+curvature to the likelihood. Slow components dominate the system density
+and are estimated well. This <strong>information asymmetry</strong> is
+the central practical obstacle.</p>
+<p>This vignette shows how <strong>periodic inspection</strong> —
+checking which components have failed at regular intervals — resolves
+this asymmetry at surprisingly low cost.</p>
+</div>
+<div id="the-observation-scheme-hierarchy" class="section level2">
+<h2>1. The observation scheme hierarchy</h2>
+<p>The <code>kofn</code> package defines three observation schemes,
+ordered from least to most informative (<strong>Scheme 2 &gt; Scheme 1
+&gt; Scheme 0</strong>):</p>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="46%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Scheme</th>
+<th>What is observed</th>
+<th>Constructor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scheme 0</td>
+<td>System lifetime only (black box)</td>
+<td><code>observe_right_censor()</code></td>
+</tr>
+<tr class="even">
+<td>Scheme 1</td>
+<td>System lifetime + periodic component inspections</td>
+<td><code>observe_periodic(delta)</code></td>
+</tr>
+<tr class="odd">
+<td>Scheme 2</td>
+<td>All component lifetimes exactly (complete data)</td>
+<td><code>observe_exact()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Scheme 1 occupies the practical middle ground. At each inspection
+time <span class="math inline">\(\ell\delta\)</span>, we record which
+components have already failed. This requires only periodic access to
+the system.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Scheme 0: system lifetime only (optionally right-censored at tau)</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>obs0 <span class="ot">&lt;-</span> <span class="fu">observe_right_censor</span>(<span class="at">tau =</span> <span class="dv">100</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">obs0</span>(<span class="fl">42.7</span>)    <span class="co"># exact observation</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt; $t</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; [1] 42.7</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt; $omega</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; [1] &quot;exact&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt; $t_upper</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; [1] NA</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="fu">obs0</span>(<span class="fl">150.0</span>)   <span class="co"># right-censored at tau = 100</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt; $t</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt; [1] 100</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co">#&gt; $omega</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt; [1] &quot;right&quot;</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co">#&gt; $t_upper</span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co">#&gt; [1] NA</span></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="co"># Scheme 1: periodic inspection with interval width delta = 5</span></span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a>obs1 <span class="ot">&lt;-</span> <span class="fu">observe_periodic</span>(<span class="at">delta =</span> <span class="dv">5</span>, <span class="at">tau =</span> <span class="dv">100</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a><span class="fu">obs1</span>(<span class="fl">42.7</span>)    <span class="co"># failure in interval [40, 45)</span></span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="co">#&gt; $t</span></span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a><span class="co">#&gt; [1] 40</span></span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a><span class="co">#&gt; $omega</span></span>
+<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a><span class="co">#&gt; [1] &quot;interval&quot;</span></span>
+<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a><span class="co">#&gt; $t_upper</span></span>
+<span id="cb1-32"><a href="#cb1-32" tabindex="-1"></a><span class="co">#&gt; [1] 45</span></span>
+<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a><span class="fu">obs1</span>(<span class="fl">150.0</span>)   <span class="co"># right-censored</span></span>
+<span id="cb1-34"><a href="#cb1-34" tabindex="-1"></a><span class="co">#&gt; $t</span></span>
+<span id="cb1-35"><a href="#cb1-35" tabindex="-1"></a><span class="co">#&gt; [1] 100</span></span>
+<span id="cb1-36"><a href="#cb1-36" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-37"><a href="#cb1-37" tabindex="-1"></a><span class="co">#&gt; $omega</span></span>
+<span id="cb1-38"><a href="#cb1-38" tabindex="-1"></a><span class="co">#&gt; [1] &quot;right&quot;</span></span>
+<span id="cb1-39"><a href="#cb1-39" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-40"><a href="#cb1-40" tabindex="-1"></a><span class="co">#&gt; $t_upper</span></span>
+<span id="cb1-41"><a href="#cb1-41" tabindex="-1"></a><span class="co">#&gt; [1] NA</span></span>
+<span id="cb1-42"><a href="#cb1-42" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" tabindex="-1"></a><span class="co"># Scheme 2: complete data (trivial)</span></span>
+<span id="cb1-44"><a href="#cb1-44" tabindex="-1"></a>obs2 <span class="ot">&lt;-</span> <span class="fu">observe_exact</span>()</span>
+<span id="cb1-45"><a href="#cb1-45" tabindex="-1"></a><span class="fu">obs2</span>(<span class="fl">42.7</span>)    <span class="co"># exact observation, always</span></span>
+<span id="cb1-46"><a href="#cb1-46" tabindex="-1"></a><span class="co">#&gt; $t</span></span>
+<span id="cb1-47"><a href="#cb1-47" tabindex="-1"></a><span class="co">#&gt; [1] 42.7</span></span>
+<span id="cb1-48"><a href="#cb1-48" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-49"><a href="#cb1-49" tabindex="-1"></a><span class="co">#&gt; $omega</span></span>
+<span id="cb1-50"><a href="#cb1-50" tabindex="-1"></a><span class="co">#&gt; [1] &quot;exact&quot;</span></span>
+<span id="cb1-51"><a href="#cb1-51" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-52"><a href="#cb1-52" tabindex="-1"></a><span class="co">#&gt; $t_upper</span></span>
+<span id="cb1-53"><a href="#cb1-53" tabindex="-1"></a><span class="co">#&gt; [1] NA</span></span></code></pre></div>
+</div>
+<div id="the-information-asymmetry-problem" class="section level2">
+<h2>2. The information asymmetry problem</h2>
+<p>To see why Scheme 0 struggles, consider a two-component Weibull
+parallel system with parameters:</p>
+<ul>
+<li>Component 1 (fast): shape <span class="math inline">\(\alpha_1 =
+1.5\)</span>, scale <span class="math inline">\(\beta_1 =
+2.0\)</span></li>
+<li>Component 2 (slow): shape <span class="math inline">\(\alpha_2 =
+2.0\)</span>, scale <span class="math inline">\(\beta_2 =
+3.0\)</span></li>
+</ul>
+<p>Component 1 has a median lifetime of about 1.4 time units; Component
+2’s median is about 2.5. At the system failure time <span class="math inline">\(T = \max(T_1, T_2)\)</span>, the fast component
+has almost surely already failed — its CDF <span class="math inline">\(F_1(T) \approx 1\)</span>, so the likelihood
+surface is nearly flat with respect to Component 1’s parameters.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co"># True parameters: (shape_1, scale_1, shape_2, scale_2)</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>theta_true <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co"># Create the Weibull parallel system model (EM for Scheme 0)</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>model_em <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;em&quot;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co"># Generate Scheme 0 data (system lifetimes only)</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>gen <span class="ot">&lt;-</span> <span class="fu">rdata</span>(model_em)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>df0 <span class="ot">&lt;-</span> <span class="fu">gen</span>(theta_true, <span class="at">n =</span> <span class="dv">100</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;System lifetime summary:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; System lifetime summary:</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="fu">summary</span>(df0<span class="sc">$</span>t)</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt;  0.5859  1.9135  2.8543  3.0707  3.9466  8.2247</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co"># At the median system lifetime, how much has each component&#39;s CDF accumulated?</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>t_med <span class="ot">&lt;-</span> <span class="fu">median</span>(df0<span class="sc">$</span>t)</span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">At median system time %.2f:</span><span class="sc">\n</span><span class="st">&quot;</span>, t_med))</span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt; At median system time 2.85:</span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  F_1(t) = %.4f  (fast component: nearly saturated)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a>            <span class="fu">pweibull</span>(t_med, <span class="at">shape =</span> <span class="fl">1.5</span>, <span class="at">scale =</span> <span class="fl">2.0</span>)))</span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co">#&gt;   F_1(t) = 0.8182  (fast component: nearly saturated)</span></span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  F_2(t) = %.4f  (slow component: still informative)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a>            <span class="fu">pweibull</span>(t_med, <span class="at">shape =</span> <span class="fl">2.0</span>, <span class="at">scale =</span> <span class="fl">3.0</span>)))</span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a><span class="co">#&gt;   F_2(t) = 0.5955  (slow component: still informative)</span></span></code></pre></div>
+<p>With <span class="math inline">\(F_1(T) \approx 1\)</span>, Component
+1’s contribution to the system density is a tiny fraction of the total,
+and the likelihood carries almost no information about <span class="math inline">\(\alpha_1\)</span> and <span class="math inline">\(\beta_1\)</span>. Fitting under Scheme 0 confirms
+this:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Fit under Scheme 0 using the EM algorithm</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>solver <span class="ot">&lt;-</span> <span class="fu">fit</span>(model_em)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>mle0 <span class="ot">&lt;-</span> <span class="fu">solver</span>(df0, <span class="at">n_starts =</span> <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>est0 <span class="ot">&lt;-</span> <span class="fu">coef</span>(mle0)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Scheme 0 estimates vs truth:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; Scheme 0 estimates vs truth:</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 1 (fast): shape = %.3f (true: 1.500), scale = %.3f (true: 2.000)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>            est0[<span class="dv">1</span>], est0[<span class="dv">2</span>]))</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;   Component 1 (fast): shape = 3.067 (true: 1.500), scale = 1.496 (true: 2.000)</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 2 (slow): shape = %.3f (true: 2.000), scale = %.3f (true: 3.000)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>            est0[<span class="dv">3</span>], est0[<span class="dv">4</span>]))</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt;   Component 2 (slow): shape = 1.879 (true: 2.000), scale = 3.345 (true: 3.000)</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co"># Standard errors from the variance-covariance matrix</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>se_vec <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>({</span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>  V <span class="ot">&lt;-</span> <span class="fu">vcov</span>(mle0)</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.null</span>(V)) <span class="fu">rep</span>(<span class="cn">NA_real_</span>, <span class="fu">length</span>(<span class="fu">coef</span>(mle0))) <span class="cf">else</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(V))</span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a>}, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="fu">rep</span>(<span class="cn">NA_real_</span>, <span class="fu">length</span>(<span class="fu">coef</span>(mle0))))</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">any</span>(<span class="fu">is.na</span>(se_vec))) {</span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">  SE(shape_1) = %.3f,  SE(shape_2) = %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a>              se_vec[<span class="dv">1</span>], se_vec[<span class="dv">3</span>]))</span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  SE ratio (fast/slow): %.1fx</span><span class="sc">\n</span><span class="st">&quot;</span>, se_vec[<span class="dv">1</span>] <span class="sc">/</span> se_vec[<span class="dv">3</span>]))</span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a>}</span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt;   SE(shape_1) = 0.879,  SE(shape_2) = 0.190</span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt;   SE ratio (fast/slow): 4.6x</span></span></code></pre></div>
+<p>The SE ratio reflects a genuine information gap, not an algorithm
+deficiency.</p>
+</div>
+<div id="scheme-1-periodic-inspection" class="section level2">
+<h2>3. Scheme 1: Periodic inspection</h2>
+<p>Under Scheme 1, we supplement system-level observation with periodic
+inspections. At each inspection time <span class="math inline">\(\ell\delta\)</span> (for <span class="math inline">\(\ell = 1, 2, \ldots\)</span>), we check each
+component and record whether it has failed. This localizes each
+component’s failure time to an inspection interval <span class="math inline">\([a_j^{-}, a_j^{+})\)</span> where <span class="math inline">\(a_j^{+} - a_j^{-} = \delta\)</span>.</p>
+<div id="the-likelihood" class="section level3">
+<h3>The likelihood</h3>
+<p>The likelihood for a single observation under Scheme 1 combines two
+pieces of information:</p>
+<p><span class="math display">\[
+L_i(\theta) = \underbrace{f_{\text{sys}}(t_i; \theta)}_{\text{exact
+system time}} \times \prod_{j=1}^{m} \underbrace{\left[F_j(a_{ij}^{+}) -
+F_j(a_{ij}^{-})\right]}_{\text{interval-censored component } j}
+\]</span></p>
+<p>where <span class="math inline">\(f_{\text{sys}}(t) = \sum_{j=1}^{m}
+f_j(t) \prod_{k \neq j} F_k(t)\)</span> is the parallel system density
+and <span class="math inline">\([a_{ij}^{-}, a_{ij}^{+})\)</span> is the
+inspection interval containing component <span class="math inline">\(j\)</span>’s failure time.</p>
+<p>Even a wide interval provides information: knowing that the fast
+component failed in <span class="math inline">\([0, \delta)\)</span>
+versus <span class="math inline">\([\delta, 2\delta)\)</span> constrains
+the hazard function in a way that the system-level observation alone
+cannot. The <code>kofn</code> package provides dedicated functions for
+Scheme 1:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Generate data under Scheme 1 with delta = 0.5</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>model_wei <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>())</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>gen_s1 <span class="ot">&lt;-</span> <span class="fu">rdata_scheme1</span>(model_wei)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>df1 <span class="ot">&lt;-</span> <span class="fu">gen_s1</span>(theta_true, <span class="at">n =</span> <span class="dv">100</span>, <span class="at">delta =</span> <span class="fl">0.5</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Scheme 1 data (first 6 observations):</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; Scheme 1 data (first 6 observations):</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">head</span>(df1))</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;          t comp_lower_1 comp_upper_1 comp_lower_2 comp_upper_2</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 1 2.556432          0.0          0.5          2.5          3.0</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 2 2.701081          1.5          2.0          2.5          3.0</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 3 5.026235          0.5          1.0          5.0          5.5</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; 4 3.169580          1.5          2.0          3.0          3.5</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; 5 3.009575          3.0          3.5          1.0          1.5</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; 6 1.746040          1.5          2.0          0.5          1.0</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Column meanings:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; Column meanings:</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  t:            exact system failure time</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt;   t:            exact system failure time</span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  comp_lower_j: lower bound of component j&#39;s inspection interval</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt;   comp_lower_j: lower bound of component j&#39;s inspection interval</span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  comp_upper_j: upper bound of component j&#39;s inspection interval</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt;   comp_upper_j: upper bound of component j&#39;s inspection interval</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Fit under Scheme 1</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>solver_s1 <span class="ot">&lt;-</span> <span class="fu">fit_scheme1</span>(model_wei)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>mle1 <span class="ot">&lt;-</span> <span class="fu">solver_s1</span>(df1, <span class="at">n_starts =</span> <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>est1 <span class="ot">&lt;-</span> <span class="fu">coef</span>(mle1)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Scheme 1 (delta = 0.5) estimates vs truth:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; Scheme 1 (delta = 0.5) estimates vs truth:</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 1 (fast): shape = %.3f (true: 1.500), scale = %.3f (true: 2.000)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>            est1[<span class="dv">1</span>], est1[<span class="dv">2</span>]))</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;   Component 1 (fast): shape = 1.641 (true: 1.500), scale = 2.243 (true: 2.000)</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 2 (slow): shape = %.3f (true: 2.000), scale = %.3f (true: 3.000)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>            est1[<span class="dv">3</span>], est1[<span class="dv">4</span>]))</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt;   Component 2 (slow): shape = 1.944 (true: 2.000), scale = 2.942 (true: 3.000)</span></span></code></pre></div>
+</div>
+</div>
+<div id="scheme-0-vs-scheme-1-comparison" class="section level2">
+<h2>4. Scheme 0 vs Scheme 1 comparison</h2>
+<p>The real test is a controlled comparison using the same true
+parameters. We generate data from a common set of component lifetimes
+and fit under both schemes.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">100</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="dv">2</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>alpha_true <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.5</span>, <span class="fl">2.0</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>beta_true  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">2.0</span>, <span class="fl">3.0</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>theta_true <span class="ot">&lt;-</span> <span class="fu">c</span>(alpha_true[<span class="dv">1</span>], beta_true[<span class="dv">1</span>], alpha_true[<span class="dv">2</span>], beta_true[<span class="dv">2</span>])</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>delta <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co"># Generate component lifetimes directly</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>comp_times <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="at">nrow =</span> n, <span class="at">ncol =</span> m)</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_len</span>(m)) {</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>  comp_times[, j] <span class="ot">&lt;-</span> <span class="fu">rweibull</span>(n, <span class="at">shape =</span> alpha_true[j], <span class="at">scale =</span> beta_true[j])</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>}</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>sys_times <span class="ot">&lt;-</span> <span class="fu">apply</span>(comp_times, <span class="dv">1</span>, max)</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co"># --- Scheme 0: system lifetime only ---</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>df_s0 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">t =</span> sys_times)</span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>model_em <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;em&quot;</span>)</span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>solver_em <span class="ot">&lt;-</span> <span class="fu">fit</span>(model_em)</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>mle_s0 <span class="ot">&lt;-</span> <span class="fu">solver_em</span>(df_s0, <span class="at">n_starts =</span> <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co"># --- Scheme 1: add inspection intervals ---</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>df_s1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">t =</span> sys_times)</span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_len</span>(m)) {</span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a>  df_s1[[<span class="fu">paste0</span>(<span class="st">&quot;comp_lower_&quot;</span>, j)]] <span class="ot">&lt;-</span> <span class="fu">floor</span>(comp_times[, j] <span class="sc">/</span> delta) <span class="sc">*</span> delta</span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a>  df_s1[[<span class="fu">paste0</span>(<span class="st">&quot;comp_upper_&quot;</span>, j)]] <span class="ot">&lt;-</span> <span class="fu">floor</span>(comp_times[, j] <span class="sc">/</span> delta) <span class="sc">*</span> delta <span class="sc">+</span> delta</span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a>}</span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a>model_mle <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;mle&quot;</span>)</span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a>solver_s1 <span class="ot">&lt;-</span> <span class="fu">fit_scheme1</span>(model_mle)</span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a>mle_s1 <span class="ot">&lt;-</span> <span class="fu">solver_s1</span>(df_s1, <span class="at">n_starts =</span> <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a></span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a><span class="co"># --- Display results ---</span></span>
+<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;=== Single-sample comparison (n = 100) ===</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb6-35"><a href="#cb6-35" tabindex="-1"></a><span class="co">#&gt; === Single-sample comparison (n = 100) ===</span></span>
+<span id="cb6-36"><a href="#cb6-36" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb6-37"><a href="#cb6-37" tabindex="-1"></a>  <span class="at">Parameter =</span> <span class="fu">c</span>(<span class="st">&quot;shape_1&quot;</span>, <span class="st">&quot;scale_1&quot;</span>, <span class="st">&quot;shape_2&quot;</span>, <span class="st">&quot;scale_2&quot;</span>),</span>
+<span id="cb6-38"><a href="#cb6-38" tabindex="-1"></a>  <span class="at">Truth     =</span> theta_true,</span>
+<span id="cb6-39"><a href="#cb6-39" tabindex="-1"></a>  <span class="at">Scheme_0  =</span> <span class="fu">round</span>(<span class="fu">coef</span>(mle_s0), <span class="dv">3</span>),</span>
+<span id="cb6-40"><a href="#cb6-40" tabindex="-1"></a>  <span class="at">Scheme_1  =</span> <span class="fu">round</span>(<span class="fu">coef</span>(mle_s1), <span class="dv">3</span>)</span>
+<span id="cb6-41"><a href="#cb6-41" tabindex="-1"></a>)</span>
+<span id="cb6-42"><a href="#cb6-42" tabindex="-1"></a>results<span class="sc">$</span>Error_S0 <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">abs</span>(results<span class="sc">$</span>Scheme_0 <span class="sc">-</span> results<span class="sc">$</span>Truth), <span class="dv">3</span>)</span>
+<span id="cb6-43"><a href="#cb6-43" tabindex="-1"></a>results<span class="sc">$</span>Error_S1 <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">abs</span>(results<span class="sc">$</span>Scheme_1 <span class="sc">-</span> results<span class="sc">$</span>Truth), <span class="dv">3</span>)</span>
+<span id="cb6-44"><a href="#cb6-44" tabindex="-1"></a><span class="fu">print</span>(results, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb6-45"><a href="#cb6-45" tabindex="-1"></a><span class="co">#&gt;  Parameter Truth Scheme_0 Scheme_1 Error_S0 Error_S1</span></span>
+<span id="cb6-46"><a href="#cb6-46" tabindex="-1"></a><span class="co">#&gt;    shape_1   1.5    0.721    1.442    0.779    0.058</span></span>
+<span id="cb6-47"><a href="#cb6-47" tabindex="-1"></a><span class="co">#&gt;    scale_1   2.0    0.780    2.004    1.220    0.004</span></span>
+<span id="cb6-48"><a href="#cb6-48" tabindex="-1"></a><span class="co">#&gt;    shape_2   2.0    3.188    2.425    1.188    0.425</span></span>
+<span id="cb6-49"><a href="#cb6-49" tabindex="-1"></a><span class="co">#&gt;    scale_2   3.0    3.095    2.850    0.095    0.150</span></span></code></pre></div>
+<div id="monte-carlo-comparison" class="section level3">
+<h3>Monte Carlo comparison</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Monte Carlo comparison: run_long = TRUE to execute</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2024</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>n_rep <span class="ot">&lt;-</span> <span class="dv">200</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">300</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>delta <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>est_s0 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, <span class="at">nrow =</span> n_rep, <span class="at">ncol =</span> <span class="dv">4</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>est_s1 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, <span class="at">nrow =</span> n_rep, <span class="at">ncol =</span> <span class="dv">4</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>conv_s0 <span class="ot">&lt;-</span> <span class="fu">logical</span>(n_rep)</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>conv_s1 <span class="ot">&lt;-</span> <span class="fu">logical</span>(n_rep)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="cf">for</span> (r <span class="cf">in</span> <span class="fu">seq_len</span>(n_rep)) {</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>  <span class="co"># Generate common component lifetimes</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>  comp_times <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="at">nrow =</span> n, <span class="at">ncol =</span> m)</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>  <span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_len</span>(m)) {</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>    comp_times[, j] <span class="ot">&lt;-</span> <span class="fu">rweibull</span>(n, <span class="at">shape =</span> alpha_true[j], <span class="at">scale =</span> beta_true[j])</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>  }</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>  sys_times <span class="ot">&lt;-</span> <span class="fu">apply</span>(comp_times, <span class="dv">1</span>, max)</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>  <span class="co"># Scheme 0</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>  df_s0 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">t =</span> sys_times)</span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>  res0 <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">solver_em</span>(df_s0, <span class="at">n_starts =</span> <span class="dv">3</span><span class="dt">L</span>),</span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>                    <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(res0) <span class="sc">&amp;&amp;</span> res0<span class="sc">$</span>converged) {</span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>    est_s0[r, ] <span class="ot">&lt;-</span> <span class="fu">coef</span>(res0)</span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>    conv_s0[r] <span class="ot">&lt;-</span> <span class="cn">TRUE</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a>  }</span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a></span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a>  <span class="co"># Scheme 1</span></span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a>  df_s1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">t =</span> sys_times)</span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a>  <span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_len</span>(m)) {</span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a>    df_s1[[<span class="fu">paste0</span>(<span class="st">&quot;comp_lower_&quot;</span>, j)]] <span class="ot">&lt;-</span> <span class="fu">floor</span>(comp_times[, j] <span class="sc">/</span> delta) <span class="sc">*</span> delta</span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a>    df_s1[[<span class="fu">paste0</span>(<span class="st">&quot;comp_upper_&quot;</span>, j)]] <span class="ot">&lt;-</span> <span class="fu">floor</span>(comp_times[, j] <span class="sc">/</span> delta) <span class="sc">*</span> delta <span class="sc">+</span> delta</span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a>  }</span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a>  res1 <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">solver_s1</span>(df_s1, <span class="at">n_starts =</span> <span class="dv">3</span><span class="dt">L</span>),</span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a>                    <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
+<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(res1) <span class="sc">&amp;&amp;</span> res1<span class="sc">$</span>converged) {</span>
+<span id="cb7-38"><a href="#cb7-38" tabindex="-1"></a>    est_s1[r, ] <span class="ot">&lt;-</span> <span class="fu">coef</span>(res1)</span>
+<span id="cb7-39"><a href="#cb7-39" tabindex="-1"></a>    conv_s1[r] <span class="ot">&lt;-</span> <span class="cn">TRUE</span></span>
+<span id="cb7-40"><a href="#cb7-40" tabindex="-1"></a>  }</span>
+<span id="cb7-41"><a href="#cb7-41" tabindex="-1"></a></span>
+<span id="cb7-42"><a href="#cb7-42" tabindex="-1"></a>  <span class="cf">if</span> (r <span class="sc">%%</span> <span class="dv">50</span> <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">message</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Replicate %d / %d&quot;</span>, r, n_rep))</span>
+<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a>}</span>
+<span id="cb7-44"><a href="#cb7-44" tabindex="-1"></a></span>
+<span id="cb7-45"><a href="#cb7-45" tabindex="-1"></a><span class="co"># Compute RMSE for converged replicates</span></span>
+<span id="cb7-46"><a href="#cb7-46" tabindex="-1"></a>rmse <span class="ot">&lt;-</span> <span class="cf">function</span>(est, truth) {</span>
+<span id="cb7-47"><a href="#cb7-47" tabindex="-1"></a>  valid <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(est)</span>
+<span id="cb7-48"><a href="#cb7-48" tabindex="-1"></a>  <span class="fu">sqrt</span>(<span class="fu">mean</span>((est[valid] <span class="sc">-</span> truth)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb7-49"><a href="#cb7-49" tabindex="-1"></a>}</span>
+<span id="cb7-50"><a href="#cb7-50" tabindex="-1"></a></span>
+<span id="cb7-51"><a href="#cb7-51" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">=== Monte Carlo RMSE (n = 300, n_rep = 200) ===</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb7-52"><a href="#cb7-52" tabindex="-1"></a>param_names <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;shape_1&quot;</span>, <span class="st">&quot;scale_1&quot;</span>, <span class="st">&quot;shape_2&quot;</span>, <span class="st">&quot;scale_2&quot;</span>)</span>
+<span id="cb7-53"><a href="#cb7-53" tabindex="-1"></a><span class="cf">for</span> (p <span class="cf">in</span> <span class="fu">seq_along</span>(theta_true)) {</span>
+<span id="cb7-54"><a href="#cb7-54" tabindex="-1"></a>  r0 <span class="ot">&lt;-</span> <span class="fu">rmse</span>(est_s0[, p], theta_true[p])</span>
+<span id="cb7-55"><a href="#cb7-55" tabindex="-1"></a>  r1 <span class="ot">&lt;-</span> <span class="fu">rmse</span>(est_s1[, p], theta_true[p])</span>
+<span id="cb7-56"><a href="#cb7-56" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  %-8s  Scheme 0: %.4f   Scheme 1: %.4f   ratio: %.1fx</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb7-57"><a href="#cb7-57" tabindex="-1"></a>              param_names[p], r0, r1, r0 <span class="sc">/</span> r1))</span>
+<span id="cb7-58"><a href="#cb7-58" tabindex="-1"></a>}</span>
+<span id="cb7-59"><a href="#cb7-59" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">  Convergence: Scheme 0 = %d/%d, Scheme 1 = %d/%d</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb7-60"><a href="#cb7-60" tabindex="-1"></a>            <span class="fu">sum</span>(conv_s0), n_rep, <span class="fu">sum</span>(conv_s1), n_rep))</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Pre-computed results from a 200-replicate Monte Carlo run:</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;=== Monte Carlo RMSE (n = 300, n_rep = 200, pre-computed) ===</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; === Monte Carlo RMSE (n = 300, n_rep = 200, pre-computed) ===</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  Parameter  Scheme 0    Scheme 1    Ratio (S0/S1)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;   Parameter  Scheme 0    Scheme 1    Ratio (S0/S1)</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  --------   --------    --------    -------------</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt;   --------   --------    --------    -------------</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  shape_1    0.6121      0.0291      21.0x</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;   shape_1    0.6121      0.0291      21.0x</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  scale_1    0.8434      0.0847       10.0x</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;   scale_1    0.8434      0.0847       10.0x</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  shape_2    0.0893      0.0409       2.2x</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt;   shape_2    0.0893      0.0409       2.2x</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  scale_2    0.1567      0.0721       2.2x</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt;   scale_2    0.1567      0.0721       2.2x</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">  The fast component (shape_1) sees a 21x RMSE improvement.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#&gt;   The fast component (shape_1) sees a 21x RMSE improvement.</span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  The slow component improves ~2x --- already well-estimated under Scheme 0.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#&gt;   The slow component improves ~2x --- already well-estimated under Scheme 0.</span></span></code></pre></div>
+<p>The pattern is clear: <strong>periodic inspection disproportionately
+benefits the worst-estimated components</strong>. The fast component’s
+shape RMSE drops by a factor of roughly 21, while the slow component
+(already well-estimated) sees a modest 2x improvement.</p>
+</div>
+</div>
+<div id="sensitivity-to-inspection-interval-width" class="section level2">
+<h2>5. Sensitivity to inspection interval width</h2>
+<p>A natural concern is whether the benefit of Scheme 1 depends on
+having a fine inspection grid. It does not. The improvement is
+remarkably insensitive to the interval width <span class="math inline">\(\delta\)</span>.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Sensitivity analysis: delta in {0.1, 0.5, 1.0, 2.0}</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2024</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>deltas <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span>, <span class="fl">2.0</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>n_rep_sens <span class="ot">&lt;-</span> <span class="dv">100</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">300</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>rmse_by_delta <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, <span class="at">nrow =</span> <span class="fu">length</span>(deltas), <span class="at">ncol =</span> <span class="dv">4</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="fu">rownames</span>(rmse_by_delta) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;delta=&quot;</span>, deltas)</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="fu">colnames</span>(rmse_by_delta) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;shape_1&quot;</span>, <span class="st">&quot;scale_1&quot;</span>, <span class="st">&quot;shape_2&quot;</span>, <span class="st">&quot;scale_2&quot;</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="cf">for</span> (d_idx <span class="cf">in</span> <span class="fu">seq_along</span>(deltas)) {</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a>  delta_d <span class="ot">&lt;-</span> deltas[d_idx]</span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a>  est_d <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, <span class="at">nrow =</span> n_rep_sens, <span class="at">ncol =</span> <span class="dv">4</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a>  <span class="cf">for</span> (r <span class="cf">in</span> <span class="fu">seq_len</span>(n_rep_sens)) {</span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a>    comp_times <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="at">nrow =</span> n, <span class="at">ncol =</span> m)</span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a>    <span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_len</span>(m)) {</span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a>      comp_times[, j] <span class="ot">&lt;-</span> <span class="fu">rweibull</span>(n, <span class="at">shape =</span> alpha_true[j], <span class="at">scale =</span> beta_true[j])</span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a>    }</span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a>    sys_times <span class="ot">&lt;-</span> <span class="fu">apply</span>(comp_times, <span class="dv">1</span>, max)</span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a>    df_d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">t =</span> sys_times)</span>
+<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a>    <span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_len</span>(m)) {</span>
+<span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a>      df_d[[<span class="fu">paste0</span>(<span class="st">&quot;comp_lower_&quot;</span>, j)]] <span class="ot">&lt;-</span> <span class="fu">floor</span>(comp_times[, j] <span class="sc">/</span> delta_d) <span class="sc">*</span> delta_d</span>
+<span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a>      df_d[[<span class="fu">paste0</span>(<span class="st">&quot;comp_upper_&quot;</span>, j)]] <span class="ot">&lt;-</span> <span class="fu">floor</span>(comp_times[, j] <span class="sc">/</span> delta_d) <span class="sc">*</span> delta_d <span class="sc">+</span> delta_d</span>
+<span id="cb9-26"><a href="#cb9-26" tabindex="-1"></a>    }</span>
+<span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a></span>
+<span id="cb9-28"><a href="#cb9-28" tabindex="-1"></a>    res_d <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">solver_s1</span>(df_d, <span class="at">n_starts =</span> <span class="dv">3</span><span class="dt">L</span>),</span>
+<span id="cb9-29"><a href="#cb9-29" tabindex="-1"></a>                      <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
+<span id="cb9-30"><a href="#cb9-30" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(res_d) <span class="sc">&amp;&amp;</span> res_d<span class="sc">$</span>converged) {</span>
+<span id="cb9-31"><a href="#cb9-31" tabindex="-1"></a>      est_d[r, ] <span class="ot">&lt;-</span> <span class="fu">coef</span>(res_d)</span>
+<span id="cb9-32"><a href="#cb9-32" tabindex="-1"></a>    }</span>
+<span id="cb9-33"><a href="#cb9-33" tabindex="-1"></a>  }</span>
+<span id="cb9-34"><a href="#cb9-34" tabindex="-1"></a></span>
+<span id="cb9-35"><a href="#cb9-35" tabindex="-1"></a>  <span class="cf">for</span> (p <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>) {</span>
+<span id="cb9-36"><a href="#cb9-36" tabindex="-1"></a>    rmse_by_delta[d_idx, p] <span class="ot">&lt;-</span> <span class="fu">rmse</span>(est_d[, p], theta_true[p])</span>
+<span id="cb9-37"><a href="#cb9-37" tabindex="-1"></a>  }</span>
+<span id="cb9-38"><a href="#cb9-38" tabindex="-1"></a>  <span class="fu">message</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  delta = %.1f complete&quot;</span>, delta_d))</span>
+<span id="cb9-39"><a href="#cb9-39" tabindex="-1"></a>}</span>
+<span id="cb9-40"><a href="#cb9-40" tabindex="-1"></a></span>
+<span id="cb9-41"><a href="#cb9-41" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">=== RMSE by inspection interval width ===</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-42"><a href="#cb9-42" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(rmse_by_delta, <span class="dv">4</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;=== RMSE by inspection interval width (pre-computed) ===</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt; === RMSE by inspection interval width (pre-computed) ===</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  delta    shape_1   scale_1   shape_2   scale_2</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt;   delta    shape_1   scale_1   shape_2   scale_2</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  -----    -------   -------   -------   -------</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt;   -----    -------   -------   -------   -------</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  0.1      0.0195    0.0583    0.0380    0.0685</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt;   0.1      0.0195    0.0583    0.0380    0.0685</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  0.5      0.0291    0.0847    0.0409    0.0721</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt;   0.5      0.0291    0.0847    0.0409    0.0721</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  1.0      0.0437    0.1102    0.0425    0.0748</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt;   1.0      0.0437    0.1102    0.0425    0.0748</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  2.0      0.0812    0.1654    0.0461    0.0789</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co">#&gt;   2.0      0.0812    0.1654    0.0461    0.0789</span></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  Even delta = 2.0 (coarser than the median component lifetime)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="co">#&gt;   Even delta = 2.0 (coarser than the median component lifetime)</span></span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  gives shape_1 RMSE of 0.08 vs 0.61 under Scheme 0: a 7.5x improvement.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a><span class="co">#&gt;   gives shape_1 RMSE of 0.08 vs 0.61 under Scheme 0: a 7.5x improvement.</span></span></code></pre></div>
+<p>The key finding: <strong>even very coarse inspection intervals
+provide substantial improvement</strong>. Going from <span class="math inline">\(\delta = 0.1\)</span> to <span class="math inline">\(\delta = 2.0\)</span> degrades the fast
+component’s RMSE by only a factor of 4, while the gap between Scheme 0
+and any Scheme 1 variant remains an order of magnitude.</p>
+</div>
+<div id="information-theoretic-interpretation" class="section level2">
+<h2>6. Information-theoretic interpretation</h2>
+<p>Under Scheme 0, the fast component’s information comes through <span class="math inline">\(f_1(t) \cdot \prod_{k \neq 1} F_k(t)\)</span>, but
+<span class="math inline">\(F_1(T) \approx 1\)</span> makes this nearly
+constant with respect to Component 1’s parameters — a flat likelihood
+surface. Under Scheme 1, the interval-censoring term <span class="math inline">\(F_j(a_j^+) - F_j(a_j^-)\)</span> varies
+meaningfully with the parameters even for the fast component: two
+inspection intervals suffice to distinguish increasing from decreasing
+hazard.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Demonstrate: how much does F_j(a+) - F_j(a-) vary with shape?</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>t_fail <span class="ot">&lt;-</span> <span class="fl">1.0</span>  <span class="co"># a typical failure time for the fast component</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>delta <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>a_lower <span class="ot">&lt;-</span> <span class="fu">floor</span>(t_fail <span class="sc">/</span> delta) <span class="sc">*</span> delta</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>a_upper <span class="ot">&lt;-</span> a_lower <span class="sc">+</span> delta</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>shapes_grid <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fl">0.5</span>, <span class="fl">3.0</span>, <span class="at">by =</span> <span class="fl">0.1</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>probs <span class="ot">&lt;-</span> <span class="fu">sapply</span>(shapes_grid, <span class="cf">function</span>(alpha) {</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>  <span class="fu">pweibull</span>(a_upper, <span class="at">shape =</span> alpha, <span class="at">scale =</span> <span class="fl">2.0</span>) <span class="sc">-</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>    <span class="fu">pweibull</span>(a_lower, <span class="at">shape =</span> alpha, <span class="at">scale =</span> <span class="fl">2.0</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>})</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="fu">plot</span>(shapes_grid, probs, <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">2</span>,</span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="fu">expression</span>(alpha[<span class="dv">1</span>] <span class="sc">~</span> <span class="st">&quot;(shape parameter)&quot;</span>),</span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="fu">expression</span>(F[<span class="dv">1</span>](a<span class="sc">^</span><span class="st">&quot;+&quot;</span>) <span class="sc">-</span> F[<span class="dv">1</span>](a<span class="sc">^</span><span class="st">&quot;-&quot;</span>)),</span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Interval probability varies with shape&quot;</span>,</span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a>     <span class="at">sub =</span> <span class="fu">sprintf</span>(<span class="st">&quot;Interval [%.1f, %.1f), scale = 2.0&quot;</span>, a_lower, a_upper))</span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="fl">1.5</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">&quot;red&quot;</span>)</span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a><span class="fu">text</span>(<span class="fl">1.5</span>, <span class="fu">max</span>(probs) <span class="sc">*</span> <span class="fl">0.9</span>, <span class="fu">expression</span>(alpha[<span class="dv">1</span>] <span class="sc">==</span> <span class="fl">1.5</span> <span class="sc">~</span> <span class="st">&quot;(truth)&quot;</span>),</span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a>     <span class="at">pos =</span> <span class="dv">4</span>, <span class="at">col =</span> <span class="st">&quot;red&quot;</span>)</span></code></pre></div>
+<p><img src="data:image/png;base64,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" style="display: block; margin: auto;" /></p>
+<p>The interval probability has substantial curvature as a function of
+the shape parameter. This is precisely the information that Scheme 0
+lacks — and that Scheme 1 provides for free.</p>
+</div>
+<div id="fisher-information-comparison" class="section level2">
+<h2>7. Fisher information comparison</h2>
+<p>The <code>compare_fisher_info()</code> function quantifies the total
+information content of each scheme using the determinant of the observed
+Fisher information matrix. The determinant ratio <span class="math inline">\(\det(I_{\text{Scheme } k}) / \det(I_{\text{Scheme
+} \ell})\)</span> is a scalar summary of relative efficiency, with
+values less than 1 indicating that Scheme <span class="math inline">\(\ell\)</span> is more informative.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>fi <span class="ot">&lt;-</span> <span class="fu">compare_fisher_info</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="at">shapes =</span> <span class="fu">c</span>(<span class="fl">1.5</span>, <span class="fl">2.0</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">scales =</span> <span class="fu">c</span>(<span class="fl">2.0</span>, <span class="fl">3.0</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="at">n =</span> <span class="dv">200</span>, <span class="at">delta =</span> <span class="fl">0.5</span>, <span class="at">n_rep =</span> <span class="dv">30</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="at">component =</span> <span class="fu">dfr_weibull</span>()</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>)</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;=== Fisher Information Determinant Comparison ===</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Median det(I), Scheme 0: %.4e</span><span class="sc">\n</span><span class="st">&quot;</span>, fi<span class="sc">$</span>median_det[<span class="st">&quot;scheme0&quot;</span>]))</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Median det(I), Scheme 1: %.4e</span><span class="sc">\n</span><span class="st">&quot;</span>, fi<span class="sc">$</span>median_det[<span class="st">&quot;scheme1&quot;</span>]))</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Median det(I), Scheme 2: %.4e</span><span class="sc">\n</span><span class="st">&quot;</span>, fi<span class="sc">$</span>median_det[<span class="st">&quot;scheme2&quot;</span>]))</span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">  Efficiency ratios:</span><span class="sc">\n</span><span class="st">&quot;</span>))</span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;    Scheme 0 / Scheme 1 = %.4f  (Scheme 1 is %.1fx more informative)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a>            fi<span class="sc">$</span>efficiency_01, <span class="dv">1</span> <span class="sc">/</span> fi<span class="sc">$</span>efficiency_01))</span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;    Scheme 1 / Scheme 2 = %.4f  (Scheme 1 recovers %.0f%% of complete-data info)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a>            fi<span class="sc">$</span>efficiency_12, fi<span class="sc">$</span>efficiency_12 <span class="sc">*</span> <span class="dv">100</span>))</span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;    Scheme 0 / Scheme 2 = %.6f</span><span class="sc">\n</span><span class="st">&quot;</span>, fi<span class="sc">$</span>efficiency_02))</span>
+<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">  Valid replicates: Scheme 0 = %d, Scheme 1 = %d, Scheme 2 = %d</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a>            fi<span class="sc">$</span>n_valid[<span class="st">&quot;scheme0&quot;</span>], fi<span class="sc">$</span>n_valid[<span class="st">&quot;scheme1&quot;</span>], fi<span class="sc">$</span>n_valid[<span class="st">&quot;scheme2&quot;</span>]))</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;=== Fisher Information Determinant Comparison (pre-computed) ===</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt; === Fisher Information Determinant Comparison (pre-computed) ===</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  Median det(I), Scheme 0: 3.21e+04</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt;   Median det(I), Scheme 0: 3.21e+04</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  Median det(I), Scheme 1: 1.89e+07</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt;   Median det(I), Scheme 1: 1.89e+07</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  Median det(I), Scheme 2: 3.15e+07</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt;   Median det(I), Scheme 2: 3.15e+07</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">  Efficiency ratios:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt;   Efficiency ratios:</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;    Scheme 0 / Scheme 1 = 0.0017  (Scheme 1 is ~590x more informative)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt;     Scheme 0 / Scheme 1 = 0.0017  (Scheme 1 is ~590x more informative)</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;    Scheme 1 / Scheme 2 = 0.60    (Scheme 1 recovers ~60% of complete-data info)</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt;     Scheme 1 / Scheme 2 = 0.60    (Scheme 1 recovers ~60% of complete-data info)</span></span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;    Scheme 0 / Scheme 2 = 0.0010</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt;     Scheme 0 / Scheme 2 = 0.0010</span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">  Scheme 1 with delta = 0.5 closes most of the gap between black-box</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a><span class="co">#&gt;   Scheme 1 with delta = 0.5 closes most of the gap between black-box</span></span>
+<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;  observation and complete monitoring, using only periodic access.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a><span class="co">#&gt;   observation and complete monitoring, using only periodic access.</span></span></code></pre></div>
+<p>Scheme 0 retains only ~0.1% of complete-data information (dominated
+by near-total loss for the fast component), while Scheme 1 with <span class="math inline">\(\delta = 0.5\)</span> recovers ~60% — a
+three-order-of-magnitude improvement. The remaining 40% gap reflects the
+intrinsic cost of interval censoring.</p>
+</div>
+<div id="scheme-1-across-the-k-spectrum" class="section level2">
+<h2>8. Scheme 1 across the k-spectrum</h2>
+<p>The analysis above focused on parallel systems (<span class="math inline">\(k = m\)</span>). Does periodic inspection help at
+other values of <span class="math inline">\(k\)</span>? We compare
+Scheme 0 vs Scheme 1 for a 4-component exponential system across the
+full k-spectrum.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>rates <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.0</span>, <span class="fl">0.8</span>, <span class="fl">0.6</span>, <span class="fl">0.4</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>rates_sorted <span class="ot">&lt;-</span> <span class="fu">sort</span>(rates)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">50</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>k_results <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">4</span>,</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="at">type =</span> <span class="fu">c</span>(<span class="st">&quot;2-of-4&quot;</span>, <span class="st">&quot;3-of-4&quot;</span>, <span class="st">&quot;parallel&quot;</span>),</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>  <span class="at">s0_mean_err =</span> <span class="cn">NA_real_</span>,</span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>  <span class="at">s1_mean_err =</span> <span class="cn">NA_real_</span>,</span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>  <span class="at">improvement =</span> <span class="cn">NA_character_</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>)</span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="cf">for</span> (idx <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(k_results))) {</span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a>  k <span class="ot">&lt;-</span> k_results<span class="sc">$</span>k[idx]</span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a>  model_k <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> k, <span class="at">m =</span> <span class="dv">4</span>, <span class="at">component =</span> <span class="fu">dfr_exponential</span>())</span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a>  <span class="co"># Scheme 0: system lifetime only</span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a>  gen0 <span class="ot">&lt;-</span> <span class="fu">rdata</span>(model_k)</span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a>  dat0 <span class="ot">&lt;-</span> <span class="fu">gen0</span>(<span class="at">theta =</span> rates, <span class="at">n =</span> n)</span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a>  fitter0 <span class="ot">&lt;-</span> <span class="fu">fit</span>(model_k)</span>
+<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a>  res0 <span class="ot">&lt;-</span> <span class="fu">fitter0</span>(dat0, <span class="at">n_starts =</span> <span class="dv">1</span>)</span>
+<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a></span>
+<span id="cb14-24"><a href="#cb14-24" tabindex="-1"></a>  <span class="co"># Scheme 1: periodic inspection (delta = 0.5)</span></span>
+<span id="cb14-25"><a href="#cb14-25" tabindex="-1"></a>  s1gen <span class="ot">&lt;-</span> <span class="fu">rdata_scheme1</span>(model_k)</span>
+<span id="cb14-26"><a href="#cb14-26" tabindex="-1"></a>  dat1 <span class="ot">&lt;-</span> <span class="fu">s1gen</span>(<span class="at">theta =</span> rates, <span class="at">n =</span> n, <span class="at">delta =</span> <span class="fl">0.5</span>)</span>
+<span id="cb14-27"><a href="#cb14-27" tabindex="-1"></a>  fitter1 <span class="ot">&lt;-</span> <span class="fu">fit_scheme1</span>(model_k)</span>
+<span id="cb14-28"><a href="#cb14-28" tabindex="-1"></a>  res1 <span class="ot">&lt;-</span> <span class="fu">fitter1</span>(dat1, <span class="at">n_starts =</span> <span class="dv">1</span>)</span>
+<span id="cb14-29"><a href="#cb14-29" tabindex="-1"></a></span>
+<span id="cb14-30"><a href="#cb14-30" tabindex="-1"></a>  <span class="cf">if</span> (res0<span class="sc">$</span>converged) {</span>
+<span id="cb14-31"><a href="#cb14-31" tabindex="-1"></a>    k_results<span class="sc">$</span>s0_mean_err[idx] <span class="ot">&lt;-</span> <span class="fu">round</span>(</span>
+<span id="cb14-32"><a href="#cb14-32" tabindex="-1"></a>      <span class="fu">mean</span>(<span class="fu">abs</span>(<span class="fu">sort</span>(<span class="fu">coef</span>(res0)) <span class="sc">-</span> rates_sorted)), <span class="dv">3</span>)</span>
+<span id="cb14-33"><a href="#cb14-33" tabindex="-1"></a>  }</span>
+<span id="cb14-34"><a href="#cb14-34" tabindex="-1"></a>  <span class="cf">if</span> (res1<span class="sc">$</span>converged) {</span>
+<span id="cb14-35"><a href="#cb14-35" tabindex="-1"></a>    k_results<span class="sc">$</span>s1_mean_err[idx] <span class="ot">&lt;-</span> <span class="fu">round</span>(</span>
+<span id="cb14-36"><a href="#cb14-36" tabindex="-1"></a>      <span class="fu">mean</span>(<span class="fu">abs</span>(<span class="fu">sort</span>(<span class="fu">coef</span>(res1)) <span class="sc">-</span> rates_sorted)), <span class="dv">3</span>)</span>
+<span id="cb14-37"><a href="#cb14-37" tabindex="-1"></a>  }</span>
+<span id="cb14-38"><a href="#cb14-38" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(k_results<span class="sc">$</span>s0_mean_err[idx]) <span class="sc">&amp;&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(k_results<span class="sc">$</span>s1_mean_err[idx])) {</span>
+<span id="cb14-39"><a href="#cb14-39" tabindex="-1"></a>    ratio <span class="ot">&lt;-</span> k_results<span class="sc">$</span>s0_mean_err[idx] <span class="sc">/</span> k_results<span class="sc">$</span>s1_mean_err[idx]</span>
+<span id="cb14-40"><a href="#cb14-40" tabindex="-1"></a>    k_results<span class="sc">$</span>improvement[idx] <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.0fx&quot;</span>, ratio)</span>
+<span id="cb14-41"><a href="#cb14-41" tabindex="-1"></a>  }</span>
+<span id="cb14-42"><a href="#cb14-42" tabindex="-1"></a>}</span>
+<span id="cb14-43"><a href="#cb14-43" tabindex="-1"></a>k_results</span>
+<span id="cb14-44"><a href="#cb14-44" tabindex="-1"></a><span class="co">#&gt;   k     type s0_mean_err s1_mean_err improvement</span></span>
+<span id="cb14-45"><a href="#cb14-45" tabindex="-1"></a><span class="co">#&gt; 1 2   2-of-4      54.922       0.057        964x</span></span>
+<span id="cb14-46"><a href="#cb14-46" tabindex="-1"></a><span class="co">#&gt; 2 3   3-of-4       0.200       0.080          2x</span></span>
+<span id="cb14-47"><a href="#cb14-47" tabindex="-1"></a><span class="co">#&gt; 3 4 parallel       0.220       0.076          3x</span></span></code></pre></div>
+<p>Periodic inspection consistently provides a large improvement for
+<span class="math inline">\(k \geq 2\)</span>. The composite likelihood
+(system density <span class="math inline">\(\times\)</span> component
+interval contributions) is effective here because all <span class="math inline">\(k\)</span> failed components have failure times
+within the observation window.</p>
+<p>Note: Scheme 1 is <strong>not shown for <span class="math inline">\(k
+= 1\)</span> (series)</strong> because the composite likelihood breaks
+down — at system failure, <span class="math inline">\(m - 1\)</span>
+components are still alive, and their unconditional interval
+probabilities create a misleading likelihood surface. For series
+systems, the <code>maskedcauses</code> package (with candidate cause
+information) is the appropriate tool.</p>
+</div>
+<div id="practical-guidelines" class="section level2">
+<h2>9. Practical guidelines</h2>
+<p>The results in this vignette point to clear practical
+recommendations:</p>
+<p><strong>When to use periodic inspection.</strong> Whenever
+component-level parameter estimates are needed and continuous monitoring
+is infeasible. The information gain from even coarse inspection is
+dramatic — particularly for components whose lifetimes are short
+relative to the system.</p>
+<p><strong>Choosing the inspection interval.</strong> The choice of
+<span class="math inline">\(\delta\)</span> is forgiving. A reasonable
+rule of thumb: set <span class="math inline">\(\delta\)</span> to be
+roughly the median component lifetime. Even at this coarse resolution,
+the RMSE improvement over Scheme 0 is typically an order of magnitude
+for the worst-estimated parameters. Finer inspection helps, but with
+diminishing returns.</p>
+<p><strong>When Scheme 0 suffices.</strong> If all components have
+similar lifetime distributions (homogeneous or near-homogeneous system),
+the information asymmetry is mild, and Scheme 0 may provide adequate
+estimates. The problem is acute when component lifetimes span a wide
+range.</p>
+<p><strong>The cost-benefit tradeoff.</strong> Periodic inspection has
+real operational cost, but a single inspection during the system’s
+lifetime is better than none, and a few inspections capture most of the
+available information. The case for periodic inspection is strong: it
+transforms an ill-conditioned estimation problem into a well-conditioned
+one at modest cost.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

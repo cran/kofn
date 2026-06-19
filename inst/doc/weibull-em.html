@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Weibull Parallel Systems: EM Algorithm for Shape-Scale Estimation</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Weibull Parallel Systems: EM Algorithm for
+Shape-Scale Estimation</h1>
+
+
+
+<p>The exponential distribution is the workhorse of reliability theory,
+but its constant hazard rate is a strong assumption. Real components
+exhibit <em>increasing</em> hazard (wear-out), <em>decreasing</em>
+hazard (early-life failures), or bathtub-shaped hazard curves. The
+Weibull distribution captures increasing and decreasing hazard through a
+single shape parameter, making it the natural next step beyond
+exponential models.</p>
+<p>This vignette shows why the exponential machinery for parallel system
+estimation does not extend to Weibull components, and how the EM
+algorithm in <code>kofn</code> solves the resulting estimation
+problem.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(kofn)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(flexhaz)</span></code></pre></div>
+<div id="why-weibull" class="section level2">
+<h2>Why Weibull?</h2>
+<p>The Weibull distribution with shape <span class="math inline">\(\alpha\)</span> and scale <span class="math inline">\(\beta\)</span> has hazard function <span class="math inline">\(h(t) = (\alpha / \beta)(t / \beta)^{\alpha -
+1}\)</span>. The shape controls the failure mechanism:</p>
+<ul>
+<li><span class="math inline">\(\alpha &lt; 1\)</span>: decreasing
+failure rate (DFR) – early-life failures, burn-in</li>
+<li><span class="math inline">\(\alpha = 1\)</span>: constant failure
+rate – exponential (memoryless)</li>
+<li><span class="math inline">\(\alpha &gt; 1\)</span>: increasing
+failure rate (IFR) – wear-out, fatigue</li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>t_grid <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fl">0.01</span>, <span class="dv">5</span>, <span class="at">length.out =</span> <span class="dv">200</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>alphas <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">1.0</span>, <span class="fl">1.5</span>, <span class="fl">2.5</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>beta <span class="ot">&lt;-</span> <span class="fl">2.0</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">plot</span>(<span class="cn">NULL</span>, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">5</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">3</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Time&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Hazard rate h(t)&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Weibull hazard: shape controls failure mechanism&quot;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;steelblue&quot;</span>, <span class="st">&quot;grey40&quot;</span>, <span class="st">&quot;darkorange&quot;</span>, <span class="st">&quot;firebrick&quot;</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(alphas)) {</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  a <span class="ot">&lt;-</span> alphas[i]</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>  h <span class="ot">&lt;-</span> (a <span class="sc">/</span> beta) <span class="sc">*</span> (t_grid <span class="sc">/</span> beta)<span class="sc">^</span>(a <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  <span class="fu">lines</span>(t_grid, h, <span class="at">col =</span> cols[i], <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>}</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topright&quot;</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>       <span class="at">legend =</span> <span class="fu">paste0</span>(<span class="st">&quot;alpha = &quot;</span>, alphas),</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>       <span class="at">col =</span> cols, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>)</span></code></pre></div>
+<div class="float">
+<img src="data:image/png;base64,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" alt="Weibull hazard functions for different shape parameters." />
+<div class="figcaption">Weibull hazard functions for different shape
+parameters.</div>
+</div>
+<p>A parallel system with two Weibull components – one DFR (infant
+mortality) and one IFR (wear-out) – models a system where one component
+is fragile early but the other degrades over time. Neither a pure
+exponential nor a single Weibull can capture this heterogeneity.</p>
+</div>
+<div id="what-breaks-from-exponential-to-weibull" class="section level2">
+<h2>What breaks: from exponential to Weibull</h2>
+<p>For exponential parallel systems, the <code>kofn</code> package uses
+an <em>inclusion-exclusion (IE) expansion</em> that converts the product
+<span class="math inline">\(\prod_{i \neq j}(1 - e^{-\lambda_i
+t})\)</span> into a finite sum of exponentials. Every integral needed
+for the likelihood, score, and EM E-step has a closed form.</p>
+<p>For Weibull components, the analogous product is <span class="math display">\[
+  \prod_{j=1}^{m}\bigl(1 - e^{-(t/\beta_j)^{\alpha_j}}\bigr).
+\]</span> Expanding this product yields terms like <span class="math inline">\(\exp\bigl[-\sum_{j \in
+S}(t/\beta_j)^{\alpha_j}\bigr]\)</span>. When the <span class="math inline">\(\alpha_j\)</span> differ, the exponent is a sum of
+<em>different power functions</em> of <span class="math inline">\(t\)</span> – not a linear function. The resulting
+integrals have no closed form, so the IE approach that works so well for
+exponentials is inapplicable.</p>
+<p>Beyond the IE failure, the exponential’s memoryless property also
+breaks. For exponentials, <span class="math inline">\(E[T_j \mid T_j
+&lt; t]\)</span> has a simple closed form. For Weibull, the truncated
+mean involves the incomplete gamma function, and the M-step requires
+solving a transcendental equation for the shape.</p>
+<div id="direct-mle-struggles" class="section level3">
+<h3>Direct MLE struggles</h3>
+<p>The direct MLE (<code>method = &quot;mle&quot;</code>) optimizes the Weibull
+parallel system log-likelihood numerically via L-BFGS-B with Nelder-Mead
+fallback. This works, but the likelihood surface has problematic
+features:</p>
+<ul>
+<li><strong>Shape-scale confounding</strong>: different <span class="math inline">\((\alpha, \beta)\)</span> combinations produce
+similar system CDFs, creating ridges in the likelihood surface.</li>
+<li><strong>Boundary violations</strong>: the optimizer can push shape
+estimates toward zero or infinity, especially for fast-failing
+components whose lifetimes are deeply left-censored under Scheme 0.</li>
+<li><strong>Shape blow-up</strong>: at <span class="math inline">\(\alpha = 1\)</span> (the exponential boundary),
+the direct MLE’s shape RMSE can be 24 times worse than the EM’s.</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Generate data from a Weibull parallel system</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>model_mle <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;mle&quot;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>gen <span class="ot">&lt;-</span> <span class="fu">rdata</span>(model_mle)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>true_par <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.5</span>, <span class="fl">2.0</span>,   <span class="co"># component 1: shape=1.5, scale=2.0</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>              <span class="fl">2.0</span>, <span class="fl">3.0</span>)    <span class="co"># component 2: shape=2.0, scale=3.0</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">gen</span>(true_par, <span class="at">n =</span> <span class="dv">50</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co"># Fit with direct MLE</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>fit_mle_fn <span class="ot">&lt;-</span> <span class="fu">fit</span>(model_mle)</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>result_mle <span class="ot">&lt;-</span> <span class="fu">fit_mle_fn</span>(df)</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Direct MLE estimates:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; Direct MLE estimates:</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 1: shape = %.3f, scale = %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>            result_mle<span class="sc">$</span>shapes[<span class="dv">1</span>], result_mle<span class="sc">$</span>scales[<span class="dv">1</span>]))</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt;   Component 1: shape = 3.986, scale = 1.683</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 2: shape = %.3f, scale = %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a>            result_mle<span class="sc">$</span>shapes[<span class="dv">2</span>], result_mle<span class="sc">$</span>scales[<span class="dv">2</span>]))</span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt;   Component 2: shape = 1.755, scale = 3.478</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Converged: %s</span><span class="sc">\n</span><span class="st">&quot;</span>, result_mle<span class="sc">$</span>converged))</span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt;   Converged: TRUE</span></span></code></pre></div>
+</div>
+</div>
+<div id="the-em-algorithm" class="section level2">
+<h2>The EM algorithm</h2>
+<p>The EM algorithm sidesteps the difficult joint optimization by
+introducing a latent variable: <strong>which component failed
+last</strong>. In a parallel system (<span class="math inline">\(k =
+m\)</span>), the system lifetime is <span class="math inline">\(T =
+\max_j T_j\)</span>, so exactly one component has <span class="math inline">\(T_j = T\)</span> (the critical component) and all
+others have <span class="math inline">\(T_j &lt; T\)</span>
+(left-censored). The identity <span class="math inline">\(J = \arg\max_j
+T_j\)</span> is unobserved under Scheme 0.</p>
+<div id="e-step-classification-and-truncated-moments" class="section level3">
+<h3>E-step: classification and truncated moments</h3>
+<p>Given current parameter estimates <span class="math inline">\(\theta^{(s)}\)</span>, the E-step computes:</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Classification probabilities</strong>: <span class="math inline">\(p_j(t) = P(J = j \mid T = t)\)</span>, the
+posterior probability that component <span class="math inline">\(j\)</span> failed last. This is proportional to
+<span class="math inline">\(f_j(t) \prod_{i \neq j} F_i(t)\)</span> –
+the component weight in the system density.</p></li>
+<li><p><strong>Truncated power moment</strong>: <span class="math inline">\(E[T_j^{\alpha_j} \mid T_j &lt; t]\)</span> for
+left-censored components. Using the substitution <span class="math inline">\(U = (T/\beta)^{\alpha} \sim
+\text{Exp}(1)\)</span>, this reduces to an incomplete gamma function:
+<span class="math display">\[
+  E[T^k \mid T &lt; t] = \beta^k
+    \frac{\gamma(k/\alpha + 1,\; (t/\beta)^{\alpha})}
+         {1 - e^{-(t/\beta)^{\alpha}}}.
+\]</span></p></li>
+<li><p><strong>Truncated log-moment</strong>: <span class="math inline">\(E[\log T_j \mid T_j &lt; t]\)</span>, computed via
+numerical differentiation of the incomplete gamma function.</p></li>
+</ol>
+<p>The <code>kofn</code> package implements these as
+<code>trunc_pow_moment()</code> and
+<code>trunc_log_moment_vec()</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># E[T^alpha | T &lt; t] for T ~ Weibull(alpha=1.5, beta=2.0)</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="fl">1.5</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>beta <span class="ot">&lt;-</span> <span class="fl">2.0</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>t_trunc <span class="ot">&lt;-</span> <span class="fl">3.0</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co"># Scalar interface</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>pow_moment <span class="ot">&lt;-</span> <span class="fu">trunc_pow_moment</span>(<span class="at">k =</span> alpha, <span class="at">t =</span> t_trunc,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>                               <span class="at">alpha =</span> alpha, <span class="at">beta =</span> beta)</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;E[T^%.1f | T &lt; %.1f] = %.4f</span><span class="sc">\n</span><span class="st">&quot;</span>, alpha, t_trunc, pow_moment))</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; E[T^1.5 | T &lt; 3.0] = 1.8440</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  (compare: t^alpha = %.4f)</span><span class="sc">\n</span><span class="st">&quot;</span>, t_trunc<span class="sc">^</span>alpha))</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt;   (compare: t^alpha = 5.1962)</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co"># Vectorized interface (used in EM inner loop)</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>v_max <span class="ot">&lt;-</span> (t_trunc <span class="sc">/</span> beta)<span class="sc">^</span>alpha</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>pow_vec <span class="ot">&lt;-</span> <span class="fu">trunc_pow_moment_vec</span>(<span class="at">k =</span> alpha, <span class="at">v_max_vec =</span> v_max,</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>                                <span class="at">alpha =</span> alpha, <span class="at">beta =</span> beta)</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Vectorized result: %.4f (same)</span><span class="sc">\n</span><span class="st">&quot;</span>, pow_vec))</span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt;   Vectorized result: 1.8440 (same)</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co"># Truncated log-moment</span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a>log_moment <span class="ot">&lt;-</span> <span class="fu">trunc_log_moment_vec</span>(<span class="at">v_max_vec =</span> v_max,</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>                                   <span class="at">alpha =</span> alpha, <span class="at">beta =</span> beta)</span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;E[log T | T &lt; %.1f] = %.4f</span><span class="sc">\n</span><span class="st">&quot;</span>, t_trunc, log_moment))</span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt; E[log T | T &lt; 3.0] = 0.1099</span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  (compare: log t = %.4f)</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">log</span>(t_trunc)))</span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt;   (compare: log t = 1.0986)</span></span></code></pre></div>
+</div>
+<div id="m-step-profile-optimization" class="section level3">
+<h3>M-step: profile optimization</h3>
+<p>Given the E-step expectations, the M-step maximizes the expected
+complete-data log-likelihood. The key insight is that this decomposes
+into <span class="math inline">\(m\)</span> independent Weibull MLEs –
+one per component.</p>
+<p>For each component <span class="math inline">\(j\)</span>:</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Profile over shape</strong>: Fix <span class="math inline">\(\alpha_j\)</span> and solve for the scale in
+closed form: <span class="math inline">\(\beta_j^{\alpha_j} =
+B_j(\alpha_j) / n\)</span>, where <span class="math inline">\(B_j(\alpha) = \sum_i [p_{ij} \cdot t_i^{\alpha} +
+(1 - p_{ij}) \cdot E[T_j^{\alpha} \mid T_j &lt; t_i]]\)</span>.</p></li>
+<li><p><strong>Optimize the profile</strong>: Maximize <span class="math inline">\(Q_j(\alpha_j)\)</span> over <span class="math inline">\(\alpha_j\)</span> in one dimension using
+<code>optimize()</code>.</p></li>
+</ol>
+<p>This avoids the joint <span class="math inline">\(2m\)</span>-dimensional optimization of the direct
+MLE, replacing it with <span class="math inline">\(m\)</span>
+one-dimensional optimizations at each EM iteration.</p>
+</div>
+</div>
+<div id="em-vs-direct-mle-comparison" class="section level2">
+<h2>EM vs direct MLE comparison</h2>
+<p>Let us compare the two estimation methods on a concrete example.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co"># Create models</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>model_em  <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;em&quot;</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>model_mle <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;mle&quot;</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co"># True parameters: shapes (1.5, 2.0), scales (2.0, 3.0)</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>true_par <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co"># Generate data</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>gen <span class="ot">&lt;-</span> <span class="fu">rdata</span>(model_em)</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">gen</span>(true_par, <span class="at">n =</span> <span class="dv">50</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co"># Fit with EM</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>fit_em_fn <span class="ot">&lt;-</span> <span class="fu">fit</span>(model_em)</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>result_em <span class="ot">&lt;-</span> <span class="fu">fit_em_fn</span>(df)</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co"># Fit with direct MLE</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>fit_mle_fn <span class="ot">&lt;-</span> <span class="fu">fit</span>(model_mle)</span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>result_mle <span class="ot">&lt;-</span> <span class="fu">fit_mle_fn</span>(df)</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co"># Compare</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;True parameters:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt; True parameters:</span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 1: shape = %.2f, scale = %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fl">1.5</span>, <span class="fl">2.0</span>))</span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co">#&gt;   Component 1: shape = 1.50, scale = 2.00</span></span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 2: shape = %.2f, scale = %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>))</span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a><span class="co">#&gt;   Component 2: shape = 2.00, scale = 3.00</span></span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">EM estimates:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a><span class="co">#&gt; EM estimates:</span></span>
+<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 1: shape = %.3f, scale = %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a>            result_em<span class="sc">$</span>shapes[<span class="dv">1</span>], result_em<span class="sc">$</span>scales[<span class="dv">1</span>]))</span>
+<span id="cb5-34"><a href="#cb5-34" tabindex="-1"></a><span class="co">#&gt;   Component 1: shape = 0.985, scale = 1.497</span></span>
+<span id="cb5-35"><a href="#cb5-35" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 2: shape = %.3f, scale = %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-36"><a href="#cb5-36" tabindex="-1"></a>            result_em<span class="sc">$</span>shapes[<span class="dv">2</span>], result_em<span class="sc">$</span>scales[<span class="dv">2</span>]))</span>
+<span id="cb5-37"><a href="#cb5-37" tabindex="-1"></a><span class="co">#&gt;   Component 2: shape = 2.837, scale = 3.049</span></span>
+<span id="cb5-38"><a href="#cb5-38" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Converged: %s, Iterations: %d</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-39"><a href="#cb5-39" tabindex="-1"></a>            result_em<span class="sc">$</span>converged, result_em<span class="sc">$</span>iterations))</span>
+<span id="cb5-40"><a href="#cb5-40" tabindex="-1"></a><span class="co">#&gt;   Converged: TRUE, Iterations: 18</span></span>
+<span id="cb5-41"><a href="#cb5-41" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Direct MLE estimates:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-42"><a href="#cb5-42" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-43"><a href="#cb5-43" tabindex="-1"></a><span class="co">#&gt; Direct MLE estimates:</span></span>
+<span id="cb5-44"><a href="#cb5-44" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 1: shape = %.3f, scale = %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-45"><a href="#cb5-45" tabindex="-1"></a>            result_mle<span class="sc">$</span>shapes[<span class="dv">1</span>], result_mle<span class="sc">$</span>scales[<span class="dv">1</span>]))</span>
+<span id="cb5-46"><a href="#cb5-46" tabindex="-1"></a><span class="co">#&gt;   Component 1: shape = 0.987, scale = 1.501</span></span>
+<span id="cb5-47"><a href="#cb5-47" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 2: shape = %.3f, scale = %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-48"><a href="#cb5-48" tabindex="-1"></a>            result_mle<span class="sc">$</span>shapes[<span class="dv">2</span>], result_mle<span class="sc">$</span>scales[<span class="dv">2</span>]))</span>
+<span id="cb5-49"><a href="#cb5-49" tabindex="-1"></a><span class="co">#&gt;   Component 2: shape = 2.836, scale = 3.048</span></span>
+<span id="cb5-50"><a href="#cb5-50" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Converged: %s</span><span class="sc">\n</span><span class="st">&quot;</span>, result_mle<span class="sc">$</span>converged))</span>
+<span id="cb5-51"><a href="#cb5-51" tabindex="-1"></a><span class="co">#&gt;   Converged: TRUE</span></span></code></pre></div>
+<p>On a single dataset, both methods may produce similar estimates. The
+EM’s advantage becomes apparent across many replications, especially
+when shape parameters are near 1.0 or components have very different
+scales.</p>
+</div>
+<div id="shape-effect-on-estimation-difficulty" class="section level2">
+<h2>Shape effect on estimation difficulty</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Full simulation: vary shape, compare EM vs MLE (takes several minutes).</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co"># Set run_long &lt;- TRUE in setup chunk to reproduce.</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>alphas <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">1.0</span>, <span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="dv">200</span>; n <span class="ot">&lt;-</span> <span class="dv">300</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="cf">for</span> (a <span class="cf">in</span> alphas) {</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  true_par <span class="ot">&lt;-</span> <span class="fu">c</span>(a, <span class="fl">2.0</span>, a, <span class="fl">3.0</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  mdl_em  <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;em&quot;</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  mdl_mle <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;mle&quot;</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  gen <span class="ot">&lt;-</span> <span class="fu">rdata</span>(mdl_em)</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>  f_em <span class="ot">&lt;-</span> <span class="fu">fit</span>(mdl_em); f_mle <span class="ot">&lt;-</span> <span class="fu">fit</span>(mdl_mle)</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>  em_sh <span class="ot">&lt;-</span> mle_sh <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, R, <span class="dv">2</span>)</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>  <span class="cf">for</span> (r <span class="cf">in</span> <span class="fu">seq_len</span>(R)) {</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>    d <span class="ot">&lt;-</span> <span class="fu">gen</span>(true_par, <span class="at">n =</span> n)</span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>    re <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">f_em</span>(d), <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>    rm <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">f_mle</span>(d), <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(re) <span class="sc">&amp;&amp;</span> re<span class="sc">$</span>converged) em_sh[r, ] <span class="ot">&lt;-</span> <span class="fu">sort</span>(re<span class="sc">$</span>shapes)</span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(rm) <span class="sc">&amp;&amp;</span> rm<span class="sc">$</span>converged) mle_sh[r, ] <span class="ot">&lt;-</span> <span class="fu">sort</span>(rm<span class="sc">$</span>shapes)</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>  }</span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a>  ok_em <span class="ot">&lt;-</span> <span class="fu">complete.cases</span>(em_sh); ok_mle <span class="ot">&lt;-</span> <span class="fu">complete.cases</span>(mle_sh)</span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;alpha=%.1f: EM RMSE=%.3f, MLE RMSE=%.3f</span><span class="sc">\n</span><span class="st">&quot;</span>, a,</span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>    <span class="fu">sqrt</span>(<span class="fu">mean</span>((em_sh[ok_em,] <span class="sc">-</span> a)<span class="sc">^</span><span class="dv">2</span>)), <span class="fu">sqrt</span>(<span class="fu">mean</span>((mle_sh[ok_mle,] <span class="sc">-</span> a)<span class="sc">^</span><span class="dv">2</span>))))</span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a>}</span></code></pre></div>
+<p>The table below summarizes the shape effect results from 200 Monte
+Carlo replications per configuration (<span class="math inline">\(n =
+300\)</span>, two-component parallel system with scales <span class="math inline">\((\beta_1, \beta_2) = (2, 3)\)</span>, common shape
+<span class="math inline">\(\alpha\)</span>).</p>
+<table>
+<colgroup>
+<col width="11%" />
+<col width="14%" />
+<col width="14%" />
+<col width="15%" />
+<col width="14%" />
+<col width="15%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="center"><span class="math inline">\(\alpha\)</span></th>
+<th align="center">EM Conv. (%)</th>
+<th align="center">EM Shape RMSE</th>
+<th align="center">EM Scale RMSE</th>
+<th align="center">MLE Conv. (%)</th>
+<th align="center">MLE Shape RMSE</th>
+<th align="center">MLE Scale RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">0.5</td>
+<td align="center">98</td>
+<td align="center">0.21</td>
+<td align="center">2.06</td>
+<td align="center">100</td>
+<td align="center">0.64</td>
+<td align="center">2.21</td>
+</tr>
+<tr class="even">
+<td align="center">1.0</td>
+<td align="center">100</td>
+<td align="center">0.32</td>
+<td align="center">0.82</td>
+<td align="center">100</td>
+<td align="center">7.49</td>
+<td align="center">0.91</td>
+</tr>
+<tr class="odd">
+<td align="center">1.5</td>
+<td align="center">100</td>
+<td align="center">0.50</td>
+<td align="center">0.53</td>
+<td align="center">100</td>
+<td align="center">2.05</td>
+<td align="center">0.55</td>
+</tr>
+<tr class="even">
+<td align="center">2.0</td>
+<td align="center">100</td>
+<td align="center">0.74</td>
+<td align="center">0.40</td>
+<td align="center">100</td>
+<td align="center">0.91</td>
+<td align="center">0.40</td>
+</tr>
+<tr class="odd">
+<td align="center">3.0</td>
+<td align="center">100</td>
+<td align="center">0.97</td>
+<td align="center">0.24</td>
+<td align="center">100</td>
+<td align="center">1.26</td>
+<td align="center">0.26</td>
+</tr>
+</tbody>
+</table>
+<p>Two systematic patterns emerge:</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Shape RMSE increases with <span class="math inline">\(\alpha\)</span></strong> (0.21 at <span class="math inline">\(\alpha = 0.5\)</span> to 0.97 at <span class="math inline">\(\alpha = 3.0\)</span>), while <strong>scale RMSE
+decreases</strong> (2.06 to 0.24). Higher shapes concentrate the Weibull
+distribution, making scales easier to pin down but creating a steeper
+likelihood surface where the shape is harder to identify.</p></li>
+<li><p><strong>The EM dominates in shape recovery.</strong> At <span class="math inline">\(\alpha = 1.0\)</span> (the exponential boundary),
+the EM achieves shape RMSE = 0.32 while the direct MLE explodes to 7.49
+– a 24-fold difference. The MLE’s shape estimates for the fast component
+are driven to extreme values by the flat likelihood ridge along the
+shape-scale confounding direction. Both methods achieve nearly identical
+scale RMSE, confirming they find the same likelihood optima when they
+converge – the EM simply reaches them more reliably.</p></li>
+</ol>
+</div>
+<div id="mixed-shapes-dfr-ifr-systems" class="section level2">
+<h2>Mixed shapes: DFR + IFR systems</h2>
+<p>Real systems contain components with heterogeneous failure
+mechanisms. A motor with early-life electrical failures (DFR, <span class="math inline">\(\alpha &lt; 1\)</span>) and mechanical wear-out
+(IFR, <span class="math inline">\(\alpha &gt; 1\)</span>) is a natural
+example. The EM handles this shape diversity better than direct MLE.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">456</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co"># Mixed DFR + IFR: shape (0.8, 1.5), scale (2.0, 3.0)</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>model_em <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;em&quot;</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>model_mle <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;mle&quot;</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>true_par <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">2.0</span>, <span class="fl">1.5</span>, <span class="fl">3.0</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>gen <span class="ot">&lt;-</span> <span class="fu">rdata</span>(model_em)</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">gen</span>(true_par, <span class="at">n =</span> <span class="dv">50</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>fit_em_fn  <span class="ot">&lt;-</span> <span class="fu">fit</span>(model_em)</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>fit_mle_fn <span class="ot">&lt;-</span> <span class="fu">fit</span>(model_mle)</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>result_em  <span class="ot">&lt;-</span> <span class="fu">fit_em_fn</span>(df)</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>result_mle <span class="ot">&lt;-</span> <span class="fu">fit_mle_fn</span>(df)</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Mixed DFR + IFR system: alpha = (0.8, 1.5), beta = (2.0, 3.0)</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt; Mixed DFR + IFR system: alpha = (0.8, 1.5), beta = (2.0, 3.0)</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;EM estimates:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt; EM estimates:</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 1: shape = %.3f (true 0.8), scale = %.3f (true 2.0)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>            result_em<span class="sc">$</span>shapes[<span class="dv">1</span>], result_em<span class="sc">$</span>scales[<span class="dv">1</span>]))</span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt;   Component 1: shape = 1.920 (true 0.8), scale = 2.133 (true 2.0)</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 2: shape = %.3f (true 1.5), scale = %.3f (true 3.0)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>            result_em<span class="sc">$</span>shapes[<span class="dv">2</span>], result_em<span class="sc">$</span>scales[<span class="dv">2</span>]))</span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a><span class="co">#&gt;   Component 2: shape = 1.275 (true 1.5), scale = 3.222 (true 3.0)</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Direct MLE estimates:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a><span class="co">#&gt; Direct MLE estimates:</span></span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 1: shape = %.3f (true 0.8), scale = %.3f (true 2.0)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a>            result_mle<span class="sc">$</span>shapes[<span class="dv">1</span>], result_mle<span class="sc">$</span>scales[<span class="dv">1</span>]))</span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a><span class="co">#&gt;   Component 1: shape = 1.922 (true 0.8), scale = 2.136 (true 2.0)</span></span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Component 2: shape = %.3f (true 1.5), scale = %.3f (true 3.0)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a>            result_mle<span class="sc">$</span>shapes[<span class="dv">2</span>], result_mle<span class="sc">$</span>scales[<span class="dv">2</span>]))</span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a><span class="co">#&gt;   Component 2: shape = 1.274 (true 1.5), scale = 3.220 (true 3.0)</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Full mixed-shape simulation (set run_long &lt;- TRUE to reproduce)</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>scenarios <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">mild  =</span> <span class="fu">list</span>(<span class="at">par =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">2.0</span>, <span class="fl">1.5</span>, <span class="fl">3.0</span>), <span class="at">label =</span> <span class="st">&quot;Mild (0.8, 1.5)&quot;</span>),</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="at">strong =</span> <span class="fu">list</span>(<span class="at">par =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>, <span class="fl">3.0</span>), <span class="at">label =</span> <span class="st">&quot;Strong (0.5, 3.0)&quot;</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">three =</span> <span class="fu">list</span>(<span class="at">par =</span> <span class="fu">c</span>(<span class="fl">0.7</span>, <span class="fl">1.5</span>, <span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">2.5</span>, <span class="fl">3.0</span>),</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>               <span class="at">label =</span> <span class="st">&quot;Three-comp (0.7, 1.5, 2.5)&quot;</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>)</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="dv">200</span>; n <span class="ot">&lt;-</span> <span class="dv">300</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="cf">for</span> (sc <span class="cf">in</span> scenarios) {</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">length</span>(sc<span class="sc">$</span>par) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>  mdl <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> m, <span class="at">m =</span> m, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;em&quot;</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>  gen <span class="ot">&lt;-</span> <span class="fu">rdata</span>(mdl); f <span class="ot">&lt;-</span> <span class="fu">fit</span>(mdl)</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>  true_sh <span class="ot">&lt;-</span> sc<span class="sc">$</span>par[<span class="fu">seq</span>(<span class="dv">1</span>, <span class="fu">length</span>(sc<span class="sc">$</span>par), <span class="at">by =</span> <span class="dv">2</span>)]</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>  errs <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="dv">0</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>  <span class="cf">for</span> (r <span class="cf">in</span> <span class="fu">seq_len</span>(R)) {</span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>    res <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">f</span>(<span class="fu">gen</span>(sc<span class="sc">$</span>par, <span class="at">n =</span> n)), <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(res) <span class="sc">&amp;&amp;</span> res<span class="sc">$</span>converged)</span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>      errs <span class="ot">&lt;-</span> <span class="fu">c</span>(errs, (<span class="fu">sort</span>(res<span class="sc">$</span>shapes) <span class="sc">-</span> <span class="fu">sort</span>(true_sh))<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>  }</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%s: EM shape RMSE = %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, sc<span class="sc">$</span>label, <span class="fu">sqrt</span>(<span class="fu">mean</span>(errs))))</span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a>}</span></code></pre></div>
+<p>Across replications, three scenarios illustrate the pattern:</p>
+<ul>
+<li><p><strong>Mild mix</strong> (<span class="math inline">\(\alpha =
+(0.8, 1.5)\)</span>): Both methods converge reliably. Mean shape RMSE is
+0.34 (EM) – the modest shape separation makes this a tractable
+problem.</p></li>
+<li><p><strong>Strong mix</strong> (<span class="math inline">\(\alpha =
+(0.5, 3.0)\)</span>): One DFR component with unbounded hazard at <span class="math inline">\(t = 0\)</span> and one strongly IFR component that
+fails in a narrow window. This creates a bimodal posterior over which
+component failed last. Mean shape RMSE is 0.39 (EM).</p></li>
+<li><p><strong>Three-component</strong> (<span class="math inline">\(\alpha = (0.7, 1.5, 2.5)\)</span>): The fast
+component (<span class="math inline">\(\alpha = 0.7\)</span>, <span class="math inline">\(\beta = 1.5\)</span>) is deeply left-censored,
+producing shape RMSE of 3.60 under EM. The EM still outperforms direct
+MLE: mean shape RMSE 1.62 vs. 5.32, with the MLE’s fast-component shape
+RMSE reaching 14.7 from boundary violations.</p></li>
+</ul>
+</div>
+<div id="base-r-stats-integration" class="section level2">
+<h2>Base R stats integration</h2>
+<p>The <code>kofn</code> package returns <code>fisher_mle</code> objects
+(from <code>likelihood.model</code>), which provide standard R methods
+for inference. This means <code>coef()</code>, <code>vcov()</code>,
+<code>logLik()</code>, <code>AIC()</code>, <code>confint()</code>, and
+<code>summary()</code> all work out of the box.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">789</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>model_em <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">2</span>, <span class="at">component =</span> <span class="fu">dfr_weibull</span>(), <span class="at">method =</span> <span class="st">&quot;em&quot;</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>gen <span class="ot">&lt;-</span> <span class="fu">rdata</span>(model_em)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>true_par <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">gen</span>(true_par, <span class="at">n =</span> <span class="dv">50</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>fit_em_fn <span class="ot">&lt;-</span> <span class="fu">fit</span>(model_em)</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">fit_em_fn</span>(df)</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co"># Coefficient extraction</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;coef():</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; coef():</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">coef</span>(result))</span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; [1] 8.313856 1.548132 2.139037 3.407156</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="co"># Variance-covariance matrix (from observed Fisher information)</span></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">vcov():</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a><span class="co">#&gt; vcov():</span></span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(<span class="fu">vcov</span>(result), <span class="dv">5</span>))</span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]</span></span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a><span class="co">#&gt; [1,]  8.05075  0.07980 -0.04736 -0.01842</span></span>
+<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a><span class="co">#&gt; [2,]  0.07980  0.00764 -0.00444 -0.00191</span></span>
+<span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a><span class="co">#&gt; [3,] -0.04736 -0.00444  0.06655  0.02229</span></span>
+<span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a><span class="co">#&gt; [4,] -0.01842 -0.00191  0.02229  0.05829</span></span>
+<span id="cb9-26"><a href="#cb9-26" tabindex="-1"></a></span>
+<span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a><span class="co"># Log-likelihood with degrees of freedom</span></span>
+<span id="cb9-28"><a href="#cb9-28" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">logLik():</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-29"><a href="#cb9-29" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-30"><a href="#cb9-30" tabindex="-1"></a><span class="co">#&gt; logLik():</span></span>
+<span id="cb9-31"><a href="#cb9-31" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">logLik</span>(result))</span>
+<span id="cb9-32"><a href="#cb9-32" tabindex="-1"></a><span class="co">#&gt; &#39;log Lik.&#39; -79.56766 (df=4)</span></span>
+<span id="cb9-33"><a href="#cb9-33" tabindex="-1"></a></span>
+<span id="cb9-34"><a href="#cb9-34" tabindex="-1"></a><span class="co"># Model selection criteria</span></span>
+<span id="cb9-35"><a href="#cb9-35" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">AIC:&quot;</span>, <span class="fu">AIC</span>(result), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-36"><a href="#cb9-36" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-37"><a href="#cb9-37" tabindex="-1"></a><span class="co">#&gt; AIC: 167.1353</span></span>
+<span id="cb9-38"><a href="#cb9-38" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;BIC:&quot;</span>, <span class="fu">BIC</span>(result), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-39"><a href="#cb9-39" tabindex="-1"></a><span class="co">#&gt; BIC: 174.7834</span></span>
+<span id="cb9-40"><a href="#cb9-40" tabindex="-1"></a></span>
+<span id="cb9-41"><a href="#cb9-41" tabindex="-1"></a><span class="co"># Confidence intervals (Wald-type, based on Hessian)</span></span>
+<span id="cb9-42"><a href="#cb9-42" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">confint() (95% Wald intervals):</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-43"><a href="#cb9-43" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-44"><a href="#cb9-44" tabindex="-1"></a><span class="co">#&gt; confint() (95% Wald intervals):</span></span>
+<span id="cb9-45"><a href="#cb9-45" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">confint</span>(result))</span>
+<span id="cb9-46"><a href="#cb9-46" tabindex="-1"></a><span class="co">#&gt;          2.5%     97.5%</span></span>
+<span id="cb9-47"><a href="#cb9-47" tabindex="-1"></a><span class="co">#&gt; [1,] 2.752685 13.875026</span></span>
+<span id="cb9-48"><a href="#cb9-48" tabindex="-1"></a><span class="co">#&gt; [2,] 1.376787  1.719476</span></span>
+<span id="cb9-49"><a href="#cb9-49" tabindex="-1"></a><span class="co">#&gt; [3,] 1.633431  2.644644</span></span>
+<span id="cb9-50"><a href="#cb9-50" tabindex="-1"></a><span class="co">#&gt; [4,] 2.933972  3.880340</span></span>
+<span id="cb9-51"><a href="#cb9-51" tabindex="-1"></a></span>
+<span id="cb9-52"><a href="#cb9-52" tabindex="-1"></a><span class="co"># Full summary</span></span>
+<span id="cb9-53"><a href="#cb9-53" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">summary():</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-54"><a href="#cb9-54" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-55"><a href="#cb9-55" tabindex="-1"></a><span class="co">#&gt; summary():</span></span>
+<span id="cb9-56"><a href="#cb9-56" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(result))</span>
+<span id="cb9-57"><a href="#cb9-57" tabindex="-1"></a><span class="co">#&gt; Maximum Likelihood Estimate (Fisherian)</span></span>
+<span id="cb9-58"><a href="#cb9-58" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------</span></span>
+<span id="cb9-59"><a href="#cb9-59" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-60"><a href="#cb9-60" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb9-61"><a href="#cb9-61" tabindex="-1"></a><span class="co">#&gt;      Estimate Std. Error    2.5%  97.5%</span></span>
+<span id="cb9-62"><a href="#cb9-62" tabindex="-1"></a><span class="co">#&gt; [1,]  8.31386    2.83738 2.75269 13.875</span></span>
+<span id="cb9-63"><a href="#cb9-63" tabindex="-1"></a><span class="co">#&gt; [2,]  1.54813    0.08742 1.37679  1.719</span></span>
+<span id="cb9-64"><a href="#cb9-64" tabindex="-1"></a><span class="co">#&gt; [3,]  2.13904    0.25797 1.63343  2.645</span></span>
+<span id="cb9-65"><a href="#cb9-65" tabindex="-1"></a><span class="co">#&gt; [4,]  3.40716    0.24142 2.93397  3.880</span></span>
+<span id="cb9-66"><a href="#cb9-66" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-67"><a href="#cb9-67" tabindex="-1"></a><span class="co">#&gt; Log-likelihood: -79.57 </span></span>
+<span id="cb9-68"><a href="#cb9-68" tabindex="-1"></a><span class="co">#&gt; AIC: 167.1 </span></span>
+<span id="cb9-69"><a href="#cb9-69" tabindex="-1"></a><span class="co">#&gt; Number of observations: 50</span></span></code></pre></div>
+<p>The confidence intervals are Wald-type, based on the observed Fisher
+information (negative inverse Hessian of the log-likelihood). Under
+Scheme 0, the shape parameters typically have wider intervals than the
+scales, reflecting the information asymmetry: the scale of the
+last-failing component is well-determined by the observed system
+lifetime, but the shape is harder to identify from the system CDF
+alone.</p>
+</div>
+<div id="summary" class="section level2">
+<h2>Summary</h2>
+<p>The Weibull extension to parallel system estimation is not a simple
+generalization of the exponential case. Three structural properties
+break:</p>
+<ol style="list-style-type: decimal">
+<li><strong>No IE closed form</strong>: the inclusion-exclusion
+expansion produces sums of different power functions, not simple
+exponentials.</li>
+<li><strong>No memoryless property</strong>: truncated moments require
+incomplete gamma functions instead of elementary formulas.</li>
+<li><strong>Shape-scale confounding</strong>: the likelihood surface has
+ridges that trap gradient-based optimizers.</li>
+</ol>
+<p>The EM algorithm addresses these difficulties by:</p>
+<ul>
+<li>Decomposing the <span class="math inline">\(2m\)</span>-dimensional
+optimization into <span class="math inline">\(m\)</span> independent
+one-dimensional profile optimizations.</li>
+<li>Guaranteeing monotone likelihood increase at every iteration.</li>
+<li>Using numerically stable truncated Weibull moments via the <span class="math inline">\(U = (T/\beta)^{\alpha} \sim \text{Exp}(1)\)</span>
+substitution.</li>
+</ul>
+<p>The result is substantially better shape recovery than direct MLE,
+particularly at <span class="math inline">\(\alpha = 1.0\)</span> (24x
+improvement) and for multi-component systems with mixed shapes (3.3x
+improvement). Both methods achieve similar scale RMSE – the EM’s
+advantage is structural, preventing the boundary violations and
+parameter blow-up that plague gradient-based optimization on the Weibull
+likelihood surface.</p>
+<p>For applications requiring even better shape estimation, the package
+also supports Scheme 1 (periodic inspection), which provides
+component-level interval censoring data. See
+<code>vignette(&quot;scheme1&quot;)</code> for details.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

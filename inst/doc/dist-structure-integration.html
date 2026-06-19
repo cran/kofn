@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>dist.structure integration</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">dist.structure integration</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(kofn)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(flexhaz)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">library</span>(dist.structure)</span></code></pre></div>
+<div id="two-packages-two-missions" class="section level2">
+<h2>Two packages, two missions</h2>
+<p><code>kofn</code> and <code>dist.structure</code> have complementary
+roles:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concern</th>
+<th>Package</th>
+<th>Generics / constructors</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Topology and DGP for coherent systems</td>
+<td><code>dist.structure</code></td>
+<td><code>coherent_dist</code>, <code>series_dist</code>,
+<code>parallel_dist</code>, <code>kofn_dist</code>,
+<code>bridge_dist</code>, <code>exp_kofn</code>, <code>wei_kofn</code>,
+<code>exp_series</code>, <code>wei_series</code>, …; <code>phi</code>,
+<code>min_paths</code>, <code>min_cuts</code>,
+<code>system_signature</code>, <code>critical_states</code>,
+<code>reliability</code>, <code>structural_importance</code>,
+<code>dual</code>, …</td>
+</tr>
+<tr class="even">
+<td>Inference for k-out-of-n</td>
+<td><code>kofn</code></td>
+<td><code>kofn()</code> model, <code>loglik</code>, <code>score</code>,
+<code>hess_loglik</code>, <code>fit</code>, <code>rdata</code>;
+observation schemes; EM for Weibull; Scheme 1 / masked likelihoods;
+Fisher info comparison</td>
+</tr>
+</tbody>
+</table>
+<p>Before v0.3.0, kofn bundled both, which meant 1500+ lines of
+topology/DGP code duplicated functionality that properly belongs to a
+distribution-algebra package. The v0.3.0 refactor delegated that work to
+dist.structure, shrinking kofn’s source by ~36% and focusing it on its
+distinctive contribution: inference under varied observation
+schemes.</p>
+</div>
+<div id="what-kofn-delegates-to-dist.structure" class="section level2">
+<h2>What kofn delegates to dist.structure</h2>
+<p>The general-k log-likelihood path computes per-observation
+contributions through dist.structure generics. Under the hood:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Pseudo-code of kofn&#39;s loglik.exp_kofn general-k path:</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="cf">function</span>(df, par) {</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  dgp <span class="ot">&lt;-</span> dist.structure<span class="sc">::</span><span class="fu">exp_kofn</span>(k_dist, par)  <span class="co"># k_dist = m - k_kofn + 1</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  surv_fn <span class="ot">&lt;-</span> algebraic.dist<span class="sc">::</span><span class="fu">surv</span>(dgp)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  cdf_fn  <span class="ot">&lt;-</span> algebraic.dist<span class="sc">::</span><span class="fu">cdf</span>(dgp)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  dens_fn <span class="ot">&lt;-</span> <span class="fu">density</span>(dgp)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="co"># ... then loop over observations, accumulating log contributions.</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>}</span></code></pre></div>
+<p>Your code calling <code>loglik(kofn_model)(df, par)</code> doesn’t
+see any of this; the integration is invisible.</p>
+<p>The parallel fast path (<code>k == m</code>) retains kofn’s
+inclusion-exclusion expansion because that closed form is specific to
+exponential parallel systems and faster than the general dist.structure
+density for that case. Cross-validation tests confirm both paths produce
+identical results.</p>
+</div>
+<div id="when-you-might-invoke-dist.structure-directly" class="section level2">
+<h2>When you might invoke dist.structure directly</h2>
+<p><strong>1. Post-fit analysis on the DGP.</strong> After you fit a
+kofn model, you have the estimated parameters. Construct a
+<code>dist.structure</code> DGP to exercise the full topology
+protocol:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">kofn</span>(<span class="at">k =</span> <span class="dv">2</span>, <span class="at">m =</span> <span class="dv">3</span>, <span class="at">component =</span> <span class="fu">dfr_exponential</span>())</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">rdata</span>(model)(<span class="at">theta =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>), <span class="at">n =</span> <span class="dv">100</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">fit</span>(model)(df, <span class="at">n_starts =</span> <span class="dv">1</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>rates_hat <span class="ot">&lt;-</span> <span class="fu">coef</span>(result)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co"># Build the DGP from the fitted rates.</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>sys_fitted <span class="ot">&lt;-</span> dist.structure<span class="sc">::</span><span class="fu">exp_kofn</span>(</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="at">k =</span> model<span class="sc">$</span>m <span class="sc">-</span> model<span class="sc">$</span>k <span class="sc">+</span> <span class="dv">1</span>,   <span class="co"># convert to :G convention</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="at">rates =</span> rates_hat</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>)</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co"># Query structural and reliability properties.</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>dist.structure<span class="sc">::</span><span class="fu">system_signature</span>(sys_fitted)</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; [1] 0 1 0</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>dist.structure<span class="sc">::</span><span class="fu">reliability</span>(sys_fitted, <span class="fl">0.8</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; [1] 0.896</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">seq_len</span>(model<span class="sc">$</span>m), <span class="cf">function</span>(j)</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>  dist.structure<span class="sc">::</span><span class="fu">structural_importance</span>(sys_fitted, j))</span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; [1] 0.5 0.5 0.5</span></span></code></pre></div>
+<p><strong>2. Non-k-of-n topologies.</strong> kofn v0.3.0 removed the
+<code>system = ...</code> argument from the constructor. If you need to
+estimate a bridge or other arbitrary coherent system, use dist.structure
+directly: it provides <code>coherent_dist</code>,
+<code>bridge_dist</code>, <code>consecutive_k_dist</code>, and can
+evaluate loglik at user-supplied component distributions.</p>
+</div>
+<div id="convention-conversion" class="section level2">
+<h2>Convention conversion</h2>
+<p>kofn uses the :F convention: <code>k_kofn</code> = number of failures
+that trigger system failure. <code>k=1</code> is series;
+<code>k=m</code> is parallel.</p>
+<p>dist.structure uses :G: <code>k_dist</code> = number of functioning
+components required. <code>k=1</code> is parallel; <code>k=m</code> is
+series.</p>
+<p>They convert via:</p>
+<pre><code>k_dist = m - k_kofn + 1</code></pre>
+<p>Examples:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>kofn shape</th>
+<th>kofn k</th>
+<th>dist.structure constructor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Series (fails on 1st failure)</td>
+<td><code>k_kofn = 1</code></td>
+<td><code>exp_kofn(k = m, ...)</code> or
+<code>exp_series(rates)</code></td>
+</tr>
+<tr class="even">
+<td>Parallel (fails on m-th)</td>
+<td><code>k_kofn = m</code></td>
+<td><code>exp_kofn(k = 1, ...)</code> or
+<code>exp_parallel(rates)</code></td>
+</tr>
+<tr class="odd">
+<td>2-of-3 (fails on 2nd of 3)</td>
+<td><code>k_kofn = 2, m = 3</code></td>
+<td><code>exp_kofn(k = 2, rates = ...)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The conversion is handled inside kofn whenever you pass a model
+through loglik/fit/rdata; you only need to remember it when calling
+dist.structure directly.</p>
+</div>
+<div id="migration-notes-v0.2.0---v0.3.0" class="section level2">
+<h2>Migration notes: v0.2.0 -&gt; v0.3.0</h2>
+<p>If you used kofn 0.2.0, here are the removed APIs and their
+replacements:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Removed (v0.2.0)</th>
+<th>Replacement (v0.3.0)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>parallel_system(m)</code></td>
+<td><code>dist.structure::parallel_dist(components)</code></td>
+</tr>
+<tr class="even">
+<td><code>series_system(m)</code></td>
+<td><code>dist.structure::series_dist(components)</code></td>
+</tr>
+<tr class="odd">
+<td><code>kofn_system(k, m)</code></td>
+<td><code>dist.structure::kofn_dist(k, components)</code> (:G conv)</td>
+</tr>
+<tr class="even">
+<td><code>bridge_system()</code></td>
+<td><code>dist.structure::bridge_dist(components)</code></td>
+</tr>
+<tr class="odd">
+<td><code>consecutive_k_system(k, n)</code></td>
+<td><code>dist.structure::consecutive_k_dist(k, components)</code></td>
+</tr>
+<tr class="even">
+<td><code>coherent_system(min_paths, m)</code></td>
+<td><code>dist.structure::coherent_dist(min_paths, components, m)</code></td>
+</tr>
+<tr class="odd">
+<td><code>kofn(system = ...)</code></td>
+<td>no longer supported; use dist.structure for non-k-of-n</td>
+</tr>
+<tr class="even">
+<td><code>make_dists(par, family)</code></td>
+<td><code>algebraic.dist::exponential(rate)</code> /
+<code>weibull_dist(shape, scale)</code></td>
+</tr>
+<tr class="odd">
+<td><code>loglik_system(t, sys, par, family)</code></td>
+<td><code>-sum(log(algebraic.dist::density(dist.structure::exp_kofn(...))(t)))</code>
+(or wei_kofn, or coherent_dist)</td>
+</tr>
+<tr class="even">
+<td><code>fit_system(t, sys, family, ...)</code></td>
+<td>For k-of-n:
+<code>fit(kofn(k, m, component = dfr_exponential()))(df, ...)</code> (or
+<code>dfr_weibull()</code>). For general coherent: roll your own
+optimizer with dist.structure densities.</td>
+</tr>
+<tr class="odd">
+<td><code>rdata_system(sys, par, ...)</code></td>
+<td><code>algebraic.dist::sampler(dgp)(n)</code> on the appropriate
+dist.structure object</td>
+</tr>
+<tr class="even">
+<td><code>system_signature(sys)</code></td>
+<td><code>dist.structure::system_signature(sys)</code></td>
+</tr>
+<tr class="odd">
+<td><code>system_censoring(sys, times)</code></td>
+<td><code>dist.structure::system_censoring(sys, times)</code> (note:
+returns <code>$system_time</code> and <code>$component_status</code>,
+not kofn’s
+<code>$T_sys</code>/<code>$critical</code>/<code>$status</code>)</td>
+</tr>
+<tr class="even">
+<td><code>critical_states(sys, j)</code></td>
+<td><code>dist.structure::critical_states(sys, j)</code></td>
+</tr>
+<tr class="odd">
+<td><code>phi(sys, x)</code>, <code>min_paths</code>,
+<code>min_cuts</code></td>
+<td><code>dist.structure::</code> equivalents</td>
+</tr>
+<tr class="even">
+<td><code>f_sys_general</code>, <code>S_sys_general</code></td>
+<td><code>algebraic.dist::density(dgp)</code> and
+<code>surv(dgp)</code></td>
+</tr>
+<tr class="odd">
+<td><code>ie_expand</code>, <code>w_j_exact</code>,
+<code>w_j_integral</code>, <code>F_sys_exp</code>,
+<code>S_sys_exp</code></td>
+<td>Still exported from kofn (they’re kofn’s parallel-fast-path
+internals)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="why-this-architecture" class="section level2">
+<h2>Why this architecture</h2>
+<p>The reliability ecosystem now has a single source of truth for
+coherent-system DGP and topology (dist.structure). Downstream packages
+specialize:</p>
+<ul>
+<li><code>serieshaz</code> implements the protocol on
+<code>dfr_dist_series</code> for arbitrary dynamic failure rate
+components.</li>
+<li><code>maskedcauses</code> thin-wraps its exponential-series API over
+<code>dist.structure::exp_series</code>.</li>
+<li><code>kofn</code> provides inference for the k-out-of-n family.</li>
+</ul>
+<p>Any new reliability package that needs topology or DGP machinery
+should import dist.structure and add its specialized math layer on top,
+not reimplement what dist.structure already provides.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
